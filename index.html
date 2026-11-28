@@ -168,6 +168,27 @@ textarea{font:inherit;color:var(--cream);background:var(--panel2);border:1px sol
 .mname{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:14px}
 .mside.won .mname>span:not(.owner),.mside.won .gscore{font-weight:700;color:var(--cream)}
 .gstake{font-size:12px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--rule)}.gstake strong{color:var(--amber)}
+.prank{position:fixed;inset:0;z-index:100;overflow:hidden}
+.prank-fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#2a140b,#120a06);animation:pfill 2.6s cubic-bezier(.3,.1,.4,1) forwards}
+.prank-foam{position:absolute;left:-5%;right:-5%;top:-26px;height:34px;background:#eadcbc;border-radius:50% 50% 0 0/100% 100% 0 0;animation:pwave 1.1s ease-in-out infinite alternate}
+@keyframes pfill{0%{height:0}100%{height:104%}}
+@keyframes pwave{from{transform:translateX(-2%) scaleY(.85)}to{transform:translateX(2%) scaleY(1.1)}}
+.prank.drain .prank-fill{animation:pdrain 1.2s ease-in forwards}.prank.drain .prank-stage{opacity:0;transition:opacity .3s}
+@keyframes pdrain{from{height:104%}to{height:0}}
+.prank-stage{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
+@keyframes pin{from{opacity:0}to{opacity:1}}
+.prank.shake .prank-box{animation:pshake .5s infinite}
+@keyframes pshake{0%,100%{transform:translate(0)}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}}
+.prank-box{max-width:420px;width:100%;background:#f2f2f2;color:#111;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);padding:20px 20px 16px;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+.prank-box p{margin:8px 0}.prank-box img{width:26px;height:26px;vertical-align:middle;margin-right:6px}
+.prank-title{font-weight:700;font-size:17px;color:#b3261e;margin-bottom:4px}
+.prank-q{font-weight:700;font-size:18px;margin:14px 0 6px}
+.prank-small{font-size:12px;color:#666}
+.prank-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.prank-btns button{font:inherit;font-weight:600;padding:8px 18px;border-radius:6px;border:1px solid #999;background:#fff;color:#111;cursor:pointer}
+.prank-btns button:first-child{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.prank-bar{height:8px;background:#ddd;border-radius:4px;overflow:hidden;margin:12px 0 4px}.prank-bar i{display:block;height:100%;width:0;background:#1a73e8;animation:pbar 3s ease-in forwards}
+@keyframes pbar{to{width:97%}}
 .rough{color:var(--amber);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .tl-line.end span{color:var(--amber);font-weight:700}
 .tl-line.today span{color:var(--cream);font-weight:700}
@@ -505,6 +526,7 @@ function render(){
   if(tab==='splitg')mountSplitG();
   tick();
   setTimeout(saveSnapshots,0);
+
 }
 const slamCols=def=>def.kind==='tennis'&&viewSeason===1?[0]:[0,1,2,3];
 /* Season timeline: one bar per sport (regular season lighter, playoffs solid), key dates, today, next draft. */
@@ -1007,6 +1029,7 @@ function viewLeague(){
     ${bf('spoon','Wooden spoon')}${bf('slamWin','Slam title')}${bf('slamFinal','Slam final')}
    </div></section>
   ${seasonsPanel()}
+  ${prankPanel()}
   ${isCommish&&(S.members.some(m=>m.test)||S.picks.length)?`<section class="panel"><h3>Wipe the test</h3><p class="small muted">Deletes every pick, removes the test drafters, undoes manual score changes and puts the draft back in setup. Real people you added stay.</p><div><button class="btn danger" data-act="wipeTest">Wipe test data</button></div>
    ${confirmKey==='wipeTest'?`<div class="confirm"><span>Delete all ${S.picks.length} picks and ${S.members.filter(m=>m.test).length} test drafters?</span><button class="btn danger" data-yes="wipeTest">Wipe it</button><button class="btn ghost" data-no>Cancel</button></div>`:''}</section>`:''}
   ${isCommish?`<section class="panel"><h3>Reset scores to automatic</h3><p class="small muted">Undoes every manual score correction and every “season is over” override, so the hourly update takes over again. Use this after testing. Records refill within the hour.</p><div><button class="btn ghost" data-act="resetScores">Reset scores</button></div>
@@ -1212,6 +1235,10 @@ $('#view').addEventListener('click',async e=>{
     return}
   if(ds.act==='shuffle'){const o=draftOrder();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return setDraft({...D(),status:'setup',order:o})}
   if(ds.act==='start'){confirmKey='start';render();return}
+  if(ds.act==='prankPreview'){maybePrank(true);return}
+  if(ds.act==='prankArm'){const pc=prankCfg()||{},m=S.members.find(x=>x.id===pc.target),seen=pc.armed&&m?.prank?.armId===pc.at;
+    const doc=pc.armed&&!seen?{...pc,armed:false}:{target:$('#prankTarget').value,armed:true,at:new Date().toISOString()};
+    S.metaAll={...S.metaAll,prank:doc};render();try{await db.doc('meta/prank').set(doc);toast(doc.armed?'Armed. Now we wait.':'Disarmed.')}catch(err){fail(err)}return}
   if(ds.act==='newSeason'){confirmKey='newSeason';render();return}
   if(ds.act==='pause'){const d=D();return setDraft({...d,paused:true,pausedElapsed:clockElapsed(d)})}
   if(ds.act==='resume'){const d=D();return setDraft({...d,paused:false,clockStart:new Date(Date.now()-clockElapsed(d)*1000).toISOString()})}
@@ -1314,6 +1341,7 @@ function sgStep(t){if(!SG.el?.isConnected){SG.raf=0;return}const dt=Math.min(.05
     const D=Math.PI/180;SG.vel+=(SG.hold?60:-160)*D*dt;SG.vel=Math.max(-80*D,Math.min(35*D,SG.vel));SG.ang+=SG.vel*dt;
     if(SG.ang<=0){SG.ang=0;SG.vel=0}if(SG.ang>130*D){SG.ang=130*D;SG.vel=0}
     const poly=sgWorld(L,SG.ang),rim=[poly[L.prof.length-1],poly[L.prof.length]],lip=Math.min(rim[0][1],rim[1][1]),cap=sgArea(sgClip(poly,lip));
+    if(SG.lvl===2&&SG.ang>0.35&&prankDue()){SG.hold=false;SG.vel=0;SG.state='prank';maybePrank(false,()=>sgStart(2))}
     SG.glug=0;if(SG.V>cap){const out=Math.min((SG.V-cap)*(1-Math.exp(-dt*2)),SG.V0*L.flow*dt);SG.V-=out;SG.glug=out/dt;SG.state='drinking'}
     if(SG.state==='drinking'&&!SG.hold&&SG.ang===0){SG.settle+=dt;if(SG.settle>.5)sgScore()}else SG.settle=0;
     if(SG.V<SG.V0*0.02&&SG.state==='drinking'&&!SG.hold&&SG.ang===0)sgScore()}
@@ -1378,6 +1406,39 @@ function viewSplitG(){const rows=Object.entries(S.splitg||{}).map(([id,v])=>({m:
   <section class="panel"><div class="cardhead"><h2>Leaderboard</h2><span class="small muted">Best total over all ${SG_LEVELS.length} glasses</span></div>
   ${rows.length?`<div class="scroll"><table><tr><th class="l">#</th><th class="l">Name</th><th>High score</th><th>Last run</th><th>Runs</th></tr>${rows.map((r,i)=>`<tr class="click" data-open="sg:${r.m.id}" aria-expanded="${sgOpen===r.m.id}"><td class="num l">${i+1}</td><td class="l">${whoHtml(r.m.id)}</td><td class="num total">${r.best}</td><td class="num">${r.last??''}</td><td class="num">${r.runs||1}</td></tr>`+(sgOpen===r.m.id?detail(r):'')).join('')}</table></div>`:'<p class="small muted">No scores yet. Be the first.</p>'}
   <p class="small muted">Each glass scores up to 100: a split (within 1.5 mm of the middle of the G) is 100, and you lose 5 points for every millimetre off after that. Later glasses pour faster. Tap a name to see their score on each glass.</p></section>`}
+
+/* ================= Commissioner prank (just for fun) =================
+   The commissioner arms it for one player on the League tab. The next time that player opens the site, signed in as
+   themselves, a fake "system alert" takes over the page. Nothing is actually frozen or changed; it closes when they finish. */
+const PRANK={team:'Colorado Avalanche',rival:'St. Louis Blues'};
+let prankShown='';
+function prankCfg(){return S.metaAll?.prank||null}
+function prankDue(){const pc=prankCfg(),m=myMember();return !!(pc?.armed&&m&&m.id===pc.target&&m.prank?.armId!==pc.at&&prankShown!==pc.at)}
+function maybePrank(force,onDone){const pc=prankCfg();if(!force){if(!prankDue())return;prankShown=pc.at}
+  const m=force?S.members.find(x=>x.id===pc?.target)||myMember():myMember(),answers=[];
+  const drafted=S.allPicks.find(p=>p.sport==='nhl'&&slug(p.team)===slug(PRANK.team)),who=drafted&&S.members.find(x=>x.id===drafted.member);
+  const mine=drafted&&drafted.member===m?.id;
+  // The stout pours out of the glass and floods the screen, then the "system alert" appears on top of it.
+  const ov=document.createElement('div');ov.className='prank';ov.innerHTML='<div class="prank-fill"><div class="prank-foam"></div></div><div class="prank-stage"></div>';document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const stage=ov.querySelector('.prank-stage');
+  const box=(html)=>{stage.innerHTML=`<div class="prank-box" role="alertdialog" aria-modal="true">${html}</div>`};
+  const close=async()=>{ov.classList.add('drain');setTimeout(()=>{ov.remove();document.body.style.overflow='';onDone&&onDone()},1300);
+    if(!force&&m&&db){m.prank={armId:pc.at,seenAt:new Date().toISOString(),answers};const {id,...r}=m;try{await db.doc('members/'+id).set(r)}catch(_){}}};
+  const step=(name)=>{const S2={
+    scan:()=>{setTimeout(()=>{box(`<div class="prank-title">⚠ Liquid detected</div><p>Stout has entered your device. Guinness Gauntlet has also detected a problem with your account.</p><div class="prank-bar"><i></i></div><p class="prank-small">Running diagnostics… please do not close this window.</p>`);ov.classList.add('shake');setTimeout(()=>{ov.classList.remove('shake');step('ask')},3200)},2600)},
+    ask:()=>{box(`<div class="prank-title">⚠ Account flagged</div><p>Unusual loyalty detected.</p><div class="prank-q">${logoImg('nhl',PRANK.team)} Are you an Avalanche fan?</div><div class="prank-btns"><button data-p="yes">Yes</button><button data-p="no">No</button></div><p class="prank-small">Error code: AVS-404 (talent not found)</p>`)},
+    no:()=>{box(`<div class="prank-title">⚠ Verification failed</div><p>Our records say otherwise.</p><p class="prank-small">Lying to the Gauntlet is a fineable offense. Please answer honestly.</p><div class="prank-btns"><button data-p="ask">Try again</button></div>`)},
+    yes:()=>{box(`<div class="prank-title">⚠ Critical error</div><div class="prank-q">${mine?'Then why are you still defending that pick?':'Then why didn’t you draft them?'}</div><p>${mine?'You drafted the Avalanche. The system is concerned.':who?`${esc(teamOf(who)||who.name)} drafted them instead.`:'They were sitting right there.'}</p><div class="prank-btns"><button data-p="fix">I don’t know</button><button data-p="fix">Leave me alone</button></div>`)},
+    fix:()=>{box(`<div class="prank-title">✓ Problem identified</div><p><strong>Diagnosis:</strong> Avalanche fan.</p><p><strong>Recommended fix:</strong> ${logoImg('nhl',PRANK.rival)} become a Blues fan. 🎺</p><p class="prank-small">This message was brought to you by the Commissioner. Your account is fine. Your taste in hockey is not.</p><div class="prank-btns"><button data-p="done">Fine.</button></div>`)},
+    done:close}[name];if(name!=='scan'&&name!=='done')answers.push(name);S2()};
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)step(b.dataset.p)});
+  step('scan')}
+function prankPanel(){if(!isCommish)return '';const pc=prankCfg()||{},m=S.members.find(x=>x.id===pc.target),res=m?.prank;
+  const seen=pc.armed&&res?.armId===pc.at;
+  return `<section class="panel"><h3>Prank</h3><p class="small muted">Arm the Avalanche prank for one player. Next time they play Split the G, signed in as themselves, the stout pours out of glass 3 and floods the screen, then the questions pop up. Nobody else sees it, nothing is really changed, and glass 3 restarts afterwards so their run counts. It shows once per arming.</p>
+   <div class="row" style="align-items:center"><select id="prankTarget">${S.members.map(x=>`<option value="${x.id}"${x.id===pc.target?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+   <button class="btn${pc.armed&&!seen?' ghost':''} small" data-act="prankArm">${pc.armed&&!seen?'Disarm':'Arm'}</button><button class="btn ghost small" data-act="prankPreview">Preview</button></div>
+   <p class="small">${pc.armed?(seen?`✓ ${esc(m?.name||'They')} saw it ${new Date(res.seenAt).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. Clicked: ${esc((res.answers||[]).join(' → '))}.`:`Armed for ${esc(m?.name||'?')}. Waiting for them to reach glass 3.`):'Not armed.'}</p></section>`}
 
 /* ================= Live data ================= */
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
