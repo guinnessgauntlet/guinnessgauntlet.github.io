@@ -652,15 +652,22 @@ function applySchedResults(id){const def=defOf(id);if(!def?.perWin)return;const 
   const champ=tm.A>=11?'A':tm.B>=11?'B':null;
   for(const p of S.picks.filter(x=>x.sport===id)){const k=slug(p.team),w=wins[k]||0,cur=S.results[rid(id,p.team)]||{};
     const teamWon=champ?sideOf[k]===champ:!!cur.teamWon;if((+cur.w||0)!==w||!!cur.teamWon!==teamWon)saveResult(id,p.team,r=>{r.w=w;r.teamWon=teamWon})}}
-function schedPanel(def){const {ms,tm}=schedTally(def.id);if(!ms.length)return '';const [nA,nB]=SCHED_SIDES[def.id]||['Team A','Team B'];
+let schedHidden=(()=>{try{return localStorage.getItem('gg-sched-hide')==='1'}catch(_){return false}})();
+function schedPanel(def){const {ms:all,tm}=schedTally(def.id);if(!all.length)return '';const [nA,nB]=SCHED_SIDES[def.id]||['Team A','Team B'];
+  const sel=new Date();sel.setDate(sel.getDate()+gamesDay);const selLabel=sel.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const ms=all.filter(m=>m.day.replace(/\s+/g,' ').includes(selLabel));
+  const headHtml=`<div class="cardhead"><h2>${esc(def.name)}</h2><span class="row" style="align-items:center;gap:10px"><span class="num"><strong>${esc(nA)} ${tm.A}</strong> – <strong>${tm.B} ${esc(nB)}</strong></span><button class="btn ghost small" data-schedhide="1">${schedHidden?'Show':'Hide'}</button></span></div>`;
+  if(schedHidden)return `<section class="panel">${headHtml}</section>`;
+  if(!ms.length)return `<section class="panel">${headHtml}<p class="small muted">No ${esc(def.short||def.name)} matches on this day.</p></section>`;
   const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Chicago'});
   const days=[...new Set(ms.map(m=>m.day))];const P0=def.perWin.win*evWeight(def.id),P=Number.isInteger(P0)?String(P0):f1(P0);
   const side=(names,won,score)=>`<div class="mside${won?' won':''}"><div class="mnames">${names.map(n=>{const o=ownersOf(def.id,n);return `<div class="mname">${logoImg(def.id,n,'sm')}<span>${esc(n)}</span>${o.map(m=>`<span class="owner">${esc(teamOf(m,m._season)||m.name)}${m._tag||''}</span>`).join('')}</div>`}).join('')}</div><span class="gscore num">${score??''}</span></div>`;
-  return `<section class="panel"><div class="cardhead"><h2>${esc(def.name)}</h2><span class="num"><strong>${esc(nA)} ${tm.A}</strong> – <strong>${tm.B} ${esc(nB)}</strong></span></div>
+  return `<section class="panel">${headHtml}
    <p class="small muted">First to 11 wins the Cup. Each match a drafted player wins is worth ${P}; doubles and team matches count for every player on the winning side.</p>
-   ${days.map(d=>`<div class="label" style="margin-top:10px">${esc(d)}${d.includes(today)?' · today':''}</div><div class="games">${ms.filter(m=>m.day===d).map(m=>{const ours=[...m.A,...m.B].some(n=>ownersOf(def.id,n).length);
+   ${days.map(d=>`<div class="label" style="margin-top:10px">${esc(d)}</div><div class="games">${ms.filter(m=>m.day===d).map(m=>{const ours=[...m.A,...m.B].some(n=>ownersOf(def.id,n).length);
      return `<div class="game${ours?' ours':''}"><div class="gstatus">${esc(m.type||'Match')}${m.win?` · ${esc(m.win==='A'?nA:nB)} wins`:' · to play'}</div>${side(m.A,m.win==='A',m.a)}${side(m.B,m.win==='B',m.b)}${ours&&!m.win?`<div class="gstake">Up for grabs: <strong>${P}</strong> to each drafted winner</div>`:''}</div>`}).join('')}</div>`).join('')}</section>`}
-function viewGames(){return SPORTS.concat(eventList()).filter(d=>d.perWin&&S.cfg.sched?.[d.id]&&(evOn(d.id)||S.picks.some(p=>p.sport===d.id))).map(schedPanel).join('')+viewGamesInner()}
+function viewGames(){const pan=SPORTS.concat(eventList()).filter(d=>d.perWin&&S.cfg.sched?.[d.id]&&(evOn(d.id)||S.picks.some(p=>p.sport===d.id))).map(schedPanel).join('');
+  const inner=viewGamesInner(),i=inner.indexOf('</section>');return i<0?pan+inner:inner.slice(0,i+10)+pan+inner.slice(i+10)}
 function viewGamesInner(){
   const day=new Date();day.setDate(day.getDate()+gamesDay);const key=ymdLocal(day);
   if(!Object.values(G).some(g=>g.key===key)){loadGames()}
@@ -1209,6 +1216,7 @@ $('#view').addEventListener('click',async e=>{
   if(ds.go){tab=ds.go;render();return}
   if(ds.season){switchSeason(+ds.season);return}
   if(ds.gsort){gamesByTime=ds.gsort==='time';try{localStorage.setItem('gg-gamesort',ds.gsort)}catch(_){}render();return}
+  if(ds.schedhide){schedHidden=!schedHidden;try{localStorage.setItem('gg-sched-hide',schedHidden?'1':'0')}catch(_){}render();return}
   if(ds.gday!==undefined){gamesDay=ds.gday==='0'?0:gamesDay+Number(ds.gday);render();return}
   if(ds.tl){tlNote=ds.tl;const n=document.getElementById('tlNote');if(n)n.textContent=tlNote;return}
   if(ds.statmode){statMode=ds.statmode;render();return}
