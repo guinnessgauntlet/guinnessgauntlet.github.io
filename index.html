@@ -1375,7 +1375,7 @@ function sgWorld(L,th){const top=L.prof.at(-1),px=-top[1],py=L.H;return sgRot(sg
 function sgLevelAt(poly,V){let lo=Math.min(...poly.map(q=>q[1])),hi=Math.max(...poly.map(q=>q[1]));for(let i=0;i<40;i++){const m=(lo+hi)/2;sgArea(sgClip(poly,m))<V?lo=m:hi=m}return (lo+hi)/2}
 // Seagulls swoop in, grab the glass and fly off with it, then the message pops up and the glass is re-poured.
 let SG_GULL_IMGS=null;
-function sgGullImgs(){if(!SG_GULL_IMGS){const mk=src=>{const i=new Image();i.src=src;return i};SG_GULL_IMGS={up:mk('seagull-up.png'),down:mk('seagull-down.png'),carry:mk('seagull-carry.png')}}return SG_GULL_IMGS}
+function sgGullImgs(){if(!SG_GULL_IMGS){const mk=src=>{const i=new Image();i.src=src;return i};SG_GULL_IMGS={up:mk('seagull_wings_up.png'),down:mk('seagull_wings_down.png'),carry:mk('seagull_carrying_guinness.png')}}return SG_GULL_IMGS}
 function sgGulls(entry){sgGullImgs();SG.hold=false;SG.vel=0;SG.state='gulls';SG.gull={t:0,entry,shown:false}}
 /* Full-screen celebration when a run breaks the unlock score after six glasses. */
 function sgUnlockSplash(total){try{navigator.vibrate?.([80,60,160])}catch(_){}
@@ -1450,12 +1450,13 @@ function sgDraw(){const cv=SG.cv;if(!cv)return;const L=SG_LEVELS[SG.lvl],dpr=win
   if(SG.glug>300){c.fillStyle='rgba(234,220,188,.7)';for(let i=0;i<3;i++){c.beginPath();c.arc(PX-6-Math.random()*10,PY-4+Math.random()*10,1.5+Math.random()*2,0,7);c.fill()}}
   if(SG.state==='gulls'&&SG.gull){const t=SG.gull.t,top=sx(loc(0,L.H)),mid=sx(loc(0,L.H*.55)),I=sgGullImgs();
     // Your seagulls: flapping between the wings-up and wings-down pictures, mirrored while flying in from the right.
-    const bird=(x,y,w,ph,face)=>{const im=(Math.floor(t*8+ph)%2)?I.up:I.down;if(!im.complete||!im.naturalWidth)return;const h=w*im.naturalHeight/im.naturalWidth;
-      c.save();c.translate(x,y);if(face<0)c.scale(-1,1);c.drawImage(im,-w/2,-h/2,w,h);c.restore()};
+    const CROP={up:[140,70,320,458],down:[126,70,348,460],carry:[0,72,600,456]};
+    const bird=(x,y,w,ph,face)=>{const k=(Math.floor(t*8+ph)%2)?'up':'down',im=I[k],[cx,cy,cw,ch]=CROP[k];if(!im.complete||!im.naturalWidth)return;const h=w*ch/cw;
+      c.save();c.translate(x,y);if(face<0)c.scale(-1,1);c.drawImage(im,cx,cy,cw,ch,-w/2,-h/2,w,h);c.restore()};
     const ease=1-Math.pow(1-Math.min(1,t/1.6),3),flock=[[0,-46,120,0],[64,-30,100,1],[-58,-26,92,2]];
     if(t<1.7)flock.forEach(([dx,dy,w,ph],i)=>{const tx=top[0]+dx,ty=top[1]+dy,fx=560+i*60,fy=-70-i*40;bird(fx+(tx-fx)*ease,fy+(ty-fy)*ease,w,ph,-1)});
     else{const u=t-1.7,im=I.carry;
-      if(im.complete&&im.naturalWidth){const w=270,h=w*im.naturalHeight/im.naturalWidth;c.drawImage(im,mid[0]-w*.36,mid[1]-h*.85,w,h)}
+      if(im.complete&&im.naturalWidth){const [cx,cy,cw,ch]=CROP.carry,w=270,h=w*ch/cw;c.drawImage(im,cx,cy,cw,ch,mid[0]-w*.36,mid[1]-h*.85,w,h)}
       flock.slice(1).forEach(([dx,dy,w,ph],i)=>bird(top[0]+dx+u*(170+i*60),top[1]+dy-u*(140+i*50),w,ph,1))}}
   // Result line after settling
   if(SG.state==='scored'||SG.state==='done'){const r=SG.res;if(r){c.setTransform(dpr*s,0,0,dpr*s,0,0);c.fillStyle=r.split?'#86c493':'#f0e6cf';c.font='900 30px "Big Shoulders Display", Impact, sans-serif';c.textAlign='center';
@@ -1534,7 +1535,7 @@ function runPrank(type,opts={}){const e=opts.entry,force=!e,m=force?null:myMembe
       ask:()=>o.box(`<div class="prank-title">⚠ Identity verification</div><p>For your security, please confirm one detail on your account.</p><div class="prank-q">Is your first name ${esc(nm)}?</div><div class="prank-btns"><button data-p="yes">Yes</button><button data-p="no">No</button></div>`),
       no:()=>o.box(`<div class="prank-title">⚠ Verification failed</div><p>Our records say otherwise. Please try again.</p><div class="prank-btns"><button data-p="ask">Try again</button></div>`),
       yes:()=>o.box(`<div class="prank-title">⚠ Follow-up required</div><p>Thank you, ${esc(nm)}. One more question:</p><div class="prank-q">Then why did you choose Everton, when Arsenal’s crest has a cannon on it?</div><div class="prank-btns"><button data-p="fire">Family reasons</button><button data-p="fire">I make bad decisions</button></div>`),
-      fire:()=>o.box(`<div class="prank-title">✓ Answer recorded</div><img class="prank-gif wide" alt="" src="arsenal-everton.gif"><p>A cannon has been fired in your honor.</p><p class="prank-small">Brought to you by the Commissioner. Up the Arsenal.</p><div class="prank-btns"><button data-p="done">Close</button></div>`)},'ask');return}
+      fire:()=>o.box(`<div class="prank-title">✓ Answer recorded</div><img class="prank-gif wide" alt="" src="arsenal_vs_everton.gif"><p>A cannon has been fired in your honor.</p><p class="prank-small">Brought to you by the Commissioner. Up the Arsenal.</p><div class="prank-btns"><button data-p="done">Close</button></div>`)},'ask');return}
   if(type==='gulls'){const o=prankOverlay(false);
     run(o,{msg:()=>o.box(`<div class="prank-title">⚠ Pint stolen</div><p>Seagulls have made off with your pint. 🐦🍺</p><div class="prank-q">You can try again when Brighton wins again.</div><p class="prank-small">Just kidding. The Commissioner has poured you a fresh one.</p><div class="prank-btns"><button data-p="done">Fine.</button></div>`)},'msg');return}}
 // Pranks that go off when the player opens the site.
