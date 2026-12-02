@@ -30,8 +30,47 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .in{max-width:840px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.xmas-lights{display:flex;justify-content:space-around;overflow:hidden;height:34px;position:relative;padding:0 4px;background:var(--cream)}
+.xmas-lights::before{content:'';position:absolute;left:-2%;right:-2%;top:-16px;height:26px;border-bottom:2.5px solid #1f3d1f;border-radius:0 0 50% 50%/0 0 100% 100%}
+.xmas-lights i{position:relative;top:9px;width:10px;height:17px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:#555;filter:brightness(.45);animation:bulbOn .25s ease-out forwards,twinkle 2.2s ease-in-out infinite}
+.xmas-lights i::before{content:'';position:absolute;left:2px;top:-5px;width:6px;height:6px;background:#2b2b2b;border-radius:1px 1px 0 0}
+.xmas-lights i::after{content:'';position:absolute;left:2px;top:3px;width:3px;height:6px;border-radius:50%;background:rgba(255,255,255,.75)}
+.xmas-lights i:nth-child(odd){top:12px}
+.xmas-lights i.c0{--b:#ff1a1a}.xmas-lights i.c1{--b:#00d448}.xmas-lights i.c2{--b:#1f6bff}.xmas-lights i.c3{--b:#ffd400}
+@keyframes bulbOn{to{background:var(--b);filter:brightness(1);box-shadow:0 0 10px 3px var(--b)}}
+@keyframes twinkle{0%,100%{box-shadow:0 0 10px 3px var(--b)}50%{box-shadow:0 0 4px 1px var(--b);filter:brightness(.8)}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none}
+.rudolph{position:fixed;z-index:30;width:96px;height:auto;cursor:pointer;filter:drop-shadow(0 0 10px rgba(255,40,40,.45));will-change:transform}
+.gift-pop{position:fixed;z-index:31;font-size:30px;pointer-events:none;animation:giftDrop 1.4s ease-in forwards}
+@keyframes giftDrop{0%{transform:translateY(0) rotate(0)}80%{opacity:1}100%{transform:translateY(160px) rotate(40deg);opacity:0}}
+.snowman-card{display:flex;align-items:center;gap:14px}.snowman-card img{width:120px;height:auto;flex:none}
+.snowman-card .who{font-size:26px}
+.snowman-foot{text-align:center;padding:18px 0 6px}.snowman-foot img{width:110px;height:auto;opacity:.95}
+/* Snow settling on the cards during a snowfall, melting afterwards */
+.panel,.clock{position:relative}
+body.dust .panel::before,body.dust .clock::before,body.melt .panel::before,body.melt .clock::before{content:'';position:absolute;left:8px;right:8px;top:-5px;height:9px;border-radius:9px 9px 4px 4px;pointer-events:none;z-index:1;
+  background:radial-gradient(circle at 10% 100%,#fff 6px,transparent 7px) 0 0/34px 100%,radial-gradient(circle at 60% 100%,#fff 5px,transparent 6px) 13px 0/27px 100%,linear-gradient(#fff,#f3f6f8);
+  box-shadow:0 1px 2px rgba(0,0,0,.18);transform-origin:50% 100%}
+body.dust .panel::before,body.dust .clock::before{animation:settle 16s ease-out forwards}
+body.melt .panel::before,body.melt .clock::before{animation:melt 25s ease-in forwards}
+@keyframes settle{from{opacity:0;transform:scaleY(.2)}to{opacity:.97;transform:scaleY(1)}}
+@keyframes melt{from{opacity:.97;transform:scaleY(1)}to{opacity:0;transform:scaleY(.3)}}
+/* Blizzard prank */
+.blizzard{position:fixed;inset:0;z-index:120;touch-action:none;cursor:grab}
+.blizzard canvas{position:absolute;inset:0;width:100%;height:100%}
+.bz-msg{position:absolute;left:50%;top:18%;transform:translateX(-50%);width:min(340px,86vw);background:rgba(255,255,255,.92);color:#123;border-radius:10px;padding:14px 16px;text-align:center;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .4s;pointer-events:none}
+.bz-msg b{display:block;color:#0b4fa3;font-size:17px;margin-bottom:4px}
+.bz-done{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,6,4,.85);opacity:0;transition:opacity .5s}
+.bz-done.on{opacity:1}
+.bz-sign{position:relative;width:min(340px,82vw)}.bz-sign img{width:100%;display:block}
+.bz-sign span{position:absolute;left:25%;right:25%;top:57.5%;height:14%;display:grid;place-items:center;text-align:center;font:900 clamp(11px,3.4vw,14px)/1.1 Georgia,serif;color:#4a2408}
+.bz-close{display:block;margin:12px auto 0}
+.snowbtn{margin-top:6px;font-size:12px;padding:3px 10px}
 .head{background:var(--cream);color:var(--ink);padding-top:env(safe-area-inset-top,0px)}
-.head .in{padding-block:22px 18px;display:flex;flex-direction:column;gap:4px}
+.head .in{padding-block:22px 18px;display:flex;flex-direction:column;gap:4px;position:relative}
+.clock.stakes-xmas{position:relative;padding-right:130px;min-height:150px}
+.stakes-xmas .xmas-tree{position:absolute;right:10px;bottom:6px;height:150px;width:auto;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+@media (max-width:520px){.clock.stakes-xmas{padding-right:104px;min-height:128px}.stakes-xmas .xmas-tree{height:124px;right:6px}}
 .head h1{font-family:var(--f-display);font-weight:900;font-size:58px;line-height:.88;letter-spacing:.01em;text-transform:uppercase;margin:0;text-wrap:balance}
 .head .sub{font-size:14px;font-weight:500;display:flex;flex-wrap:wrap;gap:4px 12px}
 .head .sync{font-size:13px;opacity:.75}
@@ -172,6 +211,7 @@ textarea{font:inherit;color:var(--cream);background:var(--panel2);border:1px sol
 .sgu-glass{position:relative;width:120px;height:170px;margin:10px auto 14px;border:3px solid rgba(240,230,207,.7);border-top-width:2px;border-radius:0 0 12px 12px;overflow:hidden;background:rgba(240,230,207,.05);animation:sguRise .8s ease-out .3s both}
 @keyframes sguRise{from{transform:perspective(400px) rotateX(-10deg) translateY(240px);opacity:0}to{transform:perspective(400px) rotateX(-10deg);opacity:1}}
 .sgu-stout{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#2a140b,#120a06);animation:sguFill 1.6s ease-in-out 1.1s forwards}
+.sgu-glass.micro{width:56px;height:70px}.sgu-glass.micro b{font-size:26px;top:30%}
 .sgu-head{position:absolute;left:0;right:0;top:0;height:14px;background:#eadcbc}
 @keyframes sguFill{to{height:94%}}
 .sgu-glass b{position:absolute;z-index:1;left:0;right:0;top:46%;font:900 15px Georgia,serif;color:rgba(240,230,207,.85)}
@@ -270,12 +310,14 @@ textarea{font:inherit;color:var(--cream);background:var(--panel2);border:1px sol
 </style>
 </head>
 <body>
-<header class="head"><div class="in">
+<header class="head"><div class="xmas-lights" id="xmasLights" hidden></div><div class="in">
   <h1>Guinness Gauntlet</h1>
   <div class="sub"><span id="seasonLabel">League year 2026–27</span><span>Every sport scaled to MLB’s 162 games</span></div>
   <div class="chips seasonsw" id="seasonSwitch" hidden></div>
   <div class="sync" id="syncLine">Connecting…</div>
+  <button class="chip snowbtn" id="snowBtn" hidden></button>
 </div></header>
+<canvas id="snow" aria-hidden="true"></canvas>
 <nav><div class="in" role="tablist">
   <button id="tab-standings" role="tab" data-tab="standings" aria-selected="true">Standings</button>
   <button id="tab-games" role="tab" data-tab="games" aria-selected="false">Games</button>
@@ -564,6 +606,7 @@ function render(){
   if(tab==='splitg')mountSplitG();
   tick();
   setTimeout(saveSnapshots,0);
+  snowKick();
   if(ready&&loaded.results)setTimeout(prankOnOpen,0);
 
 }
@@ -666,8 +709,9 @@ function schedPanel(def){const {ms:all,tm}=schedTally(def.id);if(!all.length)ret
    <p class="small muted">First to 11 wins the Cup. Each match a drafted player wins is worth ${P}; doubles and team matches count for every player on the winning side.</p>
    ${days.map(d=>`<div class="label" style="margin-top:10px">${esc(d)}</div><div class="games">${ms.filter(m=>m.day===d).map(m=>{const ours=[...m.A,...m.B].some(n=>ownersOf(def.id,n).length);
      return `<div class="game${ours?' ours':''}"><div class="gstatus">${esc(m.type||'Match')}${m.win?` · ${esc(m.win==='A'?nA:nB)} wins`:' · to play'}</div>${side(m.A,m.win==='A',m.a)}${side(m.B,m.win==='B',m.b)}${ours&&!m.win?`<div class="gstake">Up for grabs: <strong>${P}</strong> to each drafted winner</div>`:''}</div>`}).join('')}</div>`).join('')}</section>`}
+function snowmanCard(){return `<section class="clock snowman-card"><img src="snowman-pint.png" alt=""><div><div class="who">No games with our teams today.</div><div class="meta">Have a pint instead. Cheers from the snowman.</div></div></section>`}
 function viewGames(){const pan=SPORTS.concat(eventList()).filter(d=>d.perWin&&S.cfg.sched?.[d.id]&&(evOn(d.id)||S.picks.some(p=>p.sport===d.id))).map(schedPanel).join('');
-  const inner=viewGamesInner(),i=inner.indexOf('</section>');return i<0?pan+inner:inner.slice(0,i+10)+pan+inner.slice(i+10)}
+  const inner=viewGamesInner(),i=inner.indexOf('</section>'),empty=isDecember()&&onlyOurs&&!/class="game[\s"]/.test(inner)&&!/Loading…/.test(inner)?snowmanCard():'';const foot=isDecember()&&!empty&&/class="game[\s"]/.test(inner)?'<div class="snowman-foot"><img src="snowman-pint.png" alt=""></div>':'';return (i<0?pan+empty+inner:inner.slice(0,i+10)+pan+empty+inner.slice(i+10))+foot}
 function viewGamesInner(){
   const day=new Date();day.setDate(day.getDate()+gamesDay);const key=ymdLocal(day);
   if(!Object.values(G).some(g=>g.key===key)){loadGames()}
@@ -737,11 +781,11 @@ function viewStandings(){
     const d=b-ranks[id],gain=r.total-(t||0);return `<td class="num move" title="Since ${esc(base.label)}">${d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="down">▼${-d}</span>`:'<span class="muted">—</span>'}<span class="gain">${gain>=0?'+':''}${f1(gain)}</span></td>`};
   const body=rows.map((r,i)=>{if(r.total!==prev){rank=i+1;prev=r.total}
     const isOpen=openRow===r.m.id;
-    return `<tr class="click ${rank===1?'lead':''}" data-open="${r.m.id}" aria-expanded="${isOpen}"><td class="num l">${rank}</td><td class="l">${whoHtml(r.m.id)}${isMe(r.m)?' <span class="you">You</span>':''}</td>${cols.map(c=>`<td class="num">${f1(r.by[c.id].pts)}</td>`).join('')}<td class="num total">${f1(r.total)}</td>${move(r.m.id)}</tr>`
+    return `<tr class="click ${rank===1?'lead':''}" data-open="${r.m.id}" aria-expanded="${isOpen}"><td class="num l">${rank}</td><td class="l">${whoHtml(r.m.id)}${isDecember()&&rows.length>1?(rank===1?' <span title="Leading at Christmas">🎅</span>':r.total===rows.at(-1).total?' <span title="Lump of coal">🪨</span>':''):''}${isMe(r.m)?' <span class="you">You</span>':''}</td>${cols.map(c=>`<td class="num">${f1(r.by[c.id].pts)}</td>`).join('')}<td class="num total">${f1(r.total)}</td>${move(r.m.id)}</tr>`
       +(isOpen?`<tr class="detail"><td colspan="${cols.length+4}">${breakdown(r,cols)}</td></tr>`:'')}).join('');
   const lead=rows[0],pints=S.members.length-1;
   const leaders=cols.map(c=>{const best=rows.map(r=>({r,v:r.by[c.id].pts})).sort((a,b)=>b.v-a.v)[0];return best&&best.v>0?`<div><span>${esc(c.short)}</span><span>${esc(best.r.m.name)} <span class="num muted">${f1(best.v)}</span></span></div>`:''}).join('');
-  return `<div class="clock"><span class="label" style="color:inherit;opacity:.7">The stakes</span><div class="who" style="font-size:30px">🍺 ${esc(teamOf(lead.m)||lead.m.name)} is owed ${pints} pint${pints===1?'':'s'}</div><div class="meta">Losers each buy the winner a Guinness when the season ends.</div></div>
+  return `<div class="clock${isDecember()?' stakes-xmas':''}">${isDecember()?'<img class="xmas-tree" src="pint-tree.png" alt="">':''}<span class="label" style="color:inherit;opacity:.7">The stakes</span><div class="who" style="font-size:30px">🍺 ${esc(teamOf(lead.m)||lead.m.name)} is owed ${pints} pint${pints===1?'':'s'}</div><div class="meta">Losers each buy the winner a Guinness when the season ends.</div></div>
   <section class="panel"><div class="cardhead"><h2>Standings</h2><span class="small muted">Tap a name for their teams</span></div>
    <div class="scroll"><table><tr><th class="l">#</th><th class="l">Name</th>${cols.map(c=>`<th title="${esc(c.name)}">${esc(c.short)}</th>`).join('')}<th>Total</th><th title="Places and points gained since the start of this week">This week</th></tr>${body}</table></div>
    <p class="small muted">Everyone starts at 0. Each win is worth 162 ÷ the league’s season length (an NFL win is 9.5, an MLB win is 1), so a perfect season is worth the same in every sport. Playoff, title and best-record bonuses add on; the wooden spoon takes 10 away.</p></section>
@@ -1361,8 +1405,14 @@ const SG_LEVELS=[
  {name:'Pilsner',note:'Tall and narrow. The level moves fast.',H:300,prof:[[0,20],[40,22],[300,45]],g:150,flow:.18},
  {name:'Chalice',note:'Wide bowl on a stem. Easy to overpour.',H:262,prof:[[108,6],[125,36],[160,57],[210,63],[262,61]],g:196,flow:.20,stem:1},
  {name:'Stein',note:'Wide and straight. Every millimetre counts.',H:216,prof:[[0,58],[216,58]],g:116,flow:.22,handle:1},
- {name:'The Imperial',note:'Bonus glass for breaking 500. Huge, painfully slow, and the G is tiny.',H:430,prof:[[0,78],[330,112],[360,122],[385,123],[430,120]],g:250,flow:.05,zoom:.5,tx:40,ty:150,gsize:26,tol:.75,bonus:1}];
-const SG_BASE=SG_LEVELS.filter(l=>!l.bonus).length,SG_UNLOCK=500;
+ {name:'The Imperial',note:'Bonus glass for breaking 500. Huge, painfully slow, and the G is tiny.',H:430,prof:[[0,78],[330,112],[360,122],[385,123],[430,120]],g:250,flow:.05,zoom:.5,tx:40,ty:150,gsize:26,tol:.75,bonus:1},
+ {name:'The Micro',note:'Bonus glass for three scores of 97 or better. A shot-sized pint with a big G that pours in a blink.',H:70,prof:[[0,17],[70,23]],g:28,flow:3,k:10,acc:250,spin:100,dec:500,down:200,mmH:60,gsize:30,bonus:2}];
+const SG_BASE=SG_LEVELS.filter(l=>!l.bonus).length,SG_UNLOCK=500,SG_MICRO=97;
+// Which bonus glasses a run has earned from its first six scores.
+const sgBaseTotal=sc=>sc.slice(0,SG_BASE).reduce((x,y)=>x+(y||0),0);
+function sgEarned(i,sc=SG.scores){const L=SG_LEVELS[i];if(L.bonus===1)return sgBaseTotal(sc)>=SG_UNLOCK;if(L.bonus===2)return sc.slice(0,SG_BASE).filter(v=>v>=SG_MICRO).length>=3;return true}
+const sgMicroKnown=()=>{const m=myMember();return !!(m&&S.splitg?.[m.id]?.topLevels?.[SG_BASE+1]!=null)};
+const sgNextBonus=after=>{for(let i=Math.max(after+1,SG_BASE);i<SG_LEVELS.length;i++)if(sgEarned(i))return i;return -1};
 const SG={ox:0,oy:0,gull:null,lvl:0,scores:[],state:'ready',ang:0,vel:0,hold:false,V:0,V0:0,settle:0,res:null,el:null,cv:null,raf:0,last:0,glug:0};
 const sgPoly=L=>{const r=L.prof.map(([y,w])=>[w,y]),l=L.prof.map(([y,w])=>[-w,y]).reverse();return [...r,...l]};
 const sgArea=p=>{let a=0;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}return Math.abs(a)/2};
@@ -1378,21 +1428,30 @@ let SG_GULL_IMGS=null;
 function sgGullImgs(){if(!SG_GULL_IMGS){const mk=src=>{const i=new Image();i.src=src;return i};SG_GULL_IMGS={up:mk('seagull_wings_up.png'),down:mk('seagull_wings_down.png'),carry:mk('seagull_carrying_guinness.png')}}return SG_GULL_IMGS}
 function sgGulls(entry){sgGullImgs();SG.hold=false;SG.vel=0;SG.state='gulls';SG.gull={t:0,entry,shown:false}}
 /* Full-screen celebration when a run breaks the unlock score after six glasses. */
-function sgUnlockSplash(total){try{navigator.vibrate?.([80,60,160])}catch(_){}
+function sgUnlockSplash(lvl){const L=SG_LEVELS[lvl],total=sgBaseTotal(SG.scores),micro=L.bonus===2;try{navigator.vibrate?.([80,60,160])}catch(_){}
   const ov=document.createElement('div');ov.className='sg-unlock';const bits=Array.from({length:42},(_,i)=>`<i style="left:${Math.random()*100}%;animation-delay:${(Math.random()*.6).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.4).toFixed(2)}s;background:${['#eadcbc','#1a0f0a','#d9a03f','#f4efe2'][i%4]};transform:rotate(${Math.random()*360}deg)"></i>`).join('');
-  ov.innerHTML=`<div class="sgu-confetti">${bits}</div><div class="sgu-card"><div class="sgu-title">Secret level<br>unlocked</div><div class="sgu-score"><span id="sguNum">0</span><small>points after six glasses</small></div>
-    <div class="sgu-glass"><div class="sgu-stout"><div class="sgu-head"></div></div><b>G</b></div>
-    <p>The Imperial: huge pint, tiny G, slow pour. Worth up to 100 more points.</p><button class="btn sgu-go">Pour it</button></div>`;
+  ov.innerHTML=`<div class="sgu-confetti">${bits}</div><div class="sgu-card"><div class="sgu-title">Secret level<br>unlocked</div><div class="sgu-score"><span id="sguNum">0</span><small>${micro?`glasses scored ${SG_MICRO} or better`:'points after six glasses'}</small></div>
+    <div class="sgu-glass${micro?' micro':''}"><div class="sgu-stout"><div class="sgu-head"></div></div><b>G</b></div>
+    <p>${micro?'The Micro: a shot-sized pint, big G, and it pours in a blink.':'The Imperial: huge pint, tiny G, slow pour.'} Worth up to 100 more points.</p><button class="btn sgu-go">Pour it</button></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
-  const n=ov.querySelector('#sguNum'),t0=performance.now();(function tickN(t){const k=Math.min(1,(t-t0)/1400);n.textContent=Math.round(total*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tickN)})(t0);
-  ov.querySelector('.sgu-go').addEventListener('click',()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();document.body.style.overflow=''},350);if(SG.state==='scored'&&SG.lvl===SG_BASE-1)sgStart(SG_BASE)})}
-function sgStart(lvl){const L=SG_LEVELS[lvl];SG.lvl=lvl;SG.ang=0;SG.vel=0;SG.hold=false;SG.state='ready';SG.res=null;SG.settle=0;SG.ox=0;SG.oy=0;SG.gull=null;
+  const n=ov.querySelector('#sguNum'),t0=performance.now();(function tickN(t){const k=Math.min(1,(t-t0)/1400);n.textContent=Math.round((micro?SG.scores.slice(0,SG_BASE).filter(v=>v>=SG_MICRO).length:total)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tickN)})(t0);
+  ov.querySelector('.sgu-go').addEventListener('click',()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();document.body.style.overflow=''},350);if(SG.state==='scored'&&sgNextBonus(SG.lvl)===lvl)sgStart(lvl)})}
+// December: a New Orleans pub behind the game (the tree is part of the picture). Loaded only when the game opens.
+let SG_PUB=null,SG_XM=null;
+function sgXm(){if(!SG_XM){const mk=src=>{const i=new Image();i.src=src;return i};SG_XM={run:mk('elf.png'),thumbs:mk('elf-thumbs.png')}}return SG_XM}
+function sgDrawPub(c){if(!isDecember())return;if(!SG_PUB){const mk=src=>{const i=new Image();i.src=src;return i};SG_PUB={bg:mk('pub.jpg')}}
+  const {bg}=SG_PUB;if(bg.complete&&bg.naturalWidth){const h=504,w=h*bg.naturalWidth/bg.naturalHeight;c.drawImage(bg,-(w-480)*.97,0,w,h)}
+  c.fillStyle='rgba(14,9,6,.38)';c.fillRect(0,0,480,504)}
+function sgStart(lvl){const L=sgLevel(lvl);if(lvl>0&&isDecember()&&SG.state!=='gulls')SG.elf={t:0};else SG.elf=null;SG.lvl=lvl;SG.ang=0;SG.vel=0;SG.hold=false;SG.state='ready';SG.res=null;SG.settle=0;SG.ox=0;SG.oy=0;SG.gull=null;
   SG.V0=sgArea(sgClip(sgPoly(L),L.H-7));SG.V=SG.V0;sgPanel();sgDraw()}
+// In December, glass 2 becomes a gingerbread stout.
+const SG_GINGER={name:'Gingerbread Nonic',note:'December special. Same nonic, spiced stout.',ginger:1};
+function sgLevel(i){const L=SG_LEVELS[i];return i===1&&isDecember()?{...L,...SG_GINGER}:L}
 const sgFoam=(top,bottom)=>Math.min(12,(top-bottom)*.35);
-function sgScore(){const L=SG_LEVELS[SG.lvl],top=sgLevelAt(sgPoly(L),SG.V),lvlY=top-sgFoam(top,L.prof[0][0]),err=lvlY-L.g,mm=err/L.H*150,tol=L.tol||1.5;
+function sgScore(){const L=sgLevel(SG.lvl),top=sgLevelAt(sgPoly(L),SG.V),lvlY=top-sgFoam(top,L.prof[0][0]),err=lvlY-L.g,mm=err/L.H*(L.mmH||150),tol=L.tol||1.5;
   const a=Math.abs(mm),pts=a<=tol?100:Math.max(0,Math.round(100-(a-tol)*5));
-  SG.res={mm,pts,split:a<=tol};SG.scores[SG.lvl]=pts;SG.state='scored';const tot=SG.scores.slice(0,SG_BASE).reduce((x,y)=>x+(y||0),0);
-  if(SG.lvl===SG_LEVELS.length-1||(SG.lvl===SG_BASE-1&&tot<SG_UNLOCK))sgFinish();else{sgPanel();if(SG.lvl===SG_BASE-1)setTimeout(()=>sgUnlockSplash(tot),1400)}}
+  SG.res={mm,pts,split:a<=tol};SG.scores[SG.lvl]=pts;SG.state='scored';const nb=SG.lvl>=SG_BASE-1?sgNextBonus(SG.lvl):SG.lvl+1;
+  if(nb<0)sgFinish();else{sgPanel();if(SG.lvl>=SG_BASE-1)setTimeout(()=>sgUnlockSplash(nb),1400)}}
 async function sgFinish(){const total=SG.scores.reduce((a,b)=>a+(b||0),0),m=myMember();SG.state='done';sgPanel();
   if(!m||!db)return;const cur=S.splitg?.[m.id]||{},lv=SG_LEVELS.map((_,i)=>SG.scores[i]??(SG_LEVELS[i].bonus?null:0)),isBest=total>(cur.best||0);
   const doc={best:Math.max(cur.best||0,total),bestLevels:isBest||!cur.bestLevels?lv:cur.bestLevels,last:total,lastLevels:lv,
@@ -1400,32 +1459,33 @@ async function sgFinish(){const total=SG.scores.reduce((a,b)=>a+(b||0),0),m=myMe
   try{await db.doc('splitg/'+m.id).set(doc);S.splitg={...(S.splitg||{}),[m.id]:doc};render();if(total>(cur.best||0))toast(`New personal best: ${total}`)}
   catch(err){toast('Score not saved. The database rules need the Split the G line added.')}}
 function sgStep(t){if(!SG.el?.isConnected){SG.raf=0;return}const dt=Math.min(.05,(t-(SG.last||t))/1000);SG.last=t;
-  const L=SG_LEVELS[SG.lvl];
+  const L=sgLevel(SG.lvl);
+  if(SG.elf){SG.elf.t+=dt;if(SG.elf.t>1.8)SG.elf=null}
   if(SG.state==='gulls'&&SG.gull){const g=SG.gull;g.t+=dt;
     if(g.t>1.7){const u=g.t-1.7;SG.ox=u*u*70+u*50;SG.oy=u*u*55+u*12;SG.ang=Math.max(0,SG.ang-dt*0.6)}
     if(g.t>4.4&&!g.shown){g.shown=true;const lvl=SG.lvl;runPrank('gulls',{entry:g.entry,onDone:()=>sgStart(lvl)})}}
   if(SG.state==='ready'||SG.state==='drinking'){
-    const D=Math.PI/180;SG.vel+=(SG.hold?60:-160)*D*dt;SG.vel=Math.max(-80*D,Math.min(35*D,SG.vel));SG.ang+=SG.vel*dt;
+    const D=Math.PI/180;SG.vel+=(SG.hold?(L.acc||60):-(L.dec||160))*D*dt;SG.vel=Math.max(-(L.down||80)*D,Math.min((L.spin||35)*D,SG.vel));SG.ang+=SG.vel*dt;
     if(SG.ang<=0){SG.ang=0;SG.vel=0}if(SG.ang>130*D){SG.ang=130*D;SG.vel=0}
     const poly=sgWorld(L,SG.ang),rim=[poly[L.prof.length-1],poly[L.prof.length]],lip=Math.min(rim[0][1],rim[1][1]),cap=sgArea(sgClip(poly,lip));
     {const ea=SG.lvl===2&&SG.ang>0.35&&prankDue('avs'),eg=SG.lvl===1&&SG.ang>0.3&&prankDue('gulls');
      if(ea){prankShown[ea.at]=1;SG.hold=false;SG.vel=0;SG.state='prank';runPrank('avs',{entry:ea,onDone:()=>sgStart(2)})}
      if(eg){prankShown[eg.at]=1;sgGulls(eg)}
      if(ea||eg){sgDraw();SG.raf=requestAnimationFrame(sgStep);return}}
-    SG.glug=0;if(SG.V>cap){const out=Math.min((SG.V-cap)*(1-Math.exp(-dt*2)),SG.V0*L.flow*dt);SG.V-=out;SG.glug=out/dt;SG.state='drinking'}
+    SG.glug=0;if(SG.V>cap){const out=Math.min((SG.V-cap)*(1-Math.exp(-dt*(L.k||2))),SG.V0*L.flow*dt);SG.V-=out;SG.glug=out/dt;SG.state='drinking'}
     if(SG.state==='drinking'&&!SG.hold&&SG.ang===0){SG.settle+=dt;if(SG.settle>.5)sgScore()}else SG.settle=0;
     if(SG.V<SG.V0*0.02&&SG.state==='drinking'&&!SG.hold&&SG.ang===0)sgScore()}
   sgDraw();SG.raf=requestAnimationFrame(sgStep)}
-function sgDraw(){const cv=SG.cv;if(!cv)return;const L=SG_LEVELS[SG.lvl],dpr=window.devicePixelRatio||1,W=cv.clientWidth||480,Hc=W*1.05;
+function sgDraw(){const cv=SG.cv;if(!cv)return;const L=sgLevel(SG.lvl),dpr=window.devicePixelRatio||1,W=cv.clientWidth||480,Hc=W*1.05;
   if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hc*dpr)}
-  const c=cv.getContext('2d'),s=W/480;c.setTransform(dpr*s,0,0,dpr*s,0,0);c.clearRect(0,0,480,504);if(L.zoom){c.translate(L.tx||0,L.ty||0);c.scale(L.zoom,L.zoom)}
+  const c=cv.getContext('2d'),s=W/480;c.setTransform(dpr*s,0,0,dpr*s,0,0);c.clearRect(0,0,480,504);sgDrawPub(c);if(L.zoom){c.translate(L.tx||0,L.ty||0);c.scale(L.zoom,L.zoom)}
   const PX=150,PY=200,sx=([x,y])=>[PX+SG.ox+x,PY-SG.oy-y];
   // Drinker's profile (simple silhouette to the left of the lip)
   c.fillStyle='#2b241e';c.beginPath();c.moveTo(0,10);c.bezierCurveTo(60,10,104,40,112,96);c.quadraticCurveTo(114,118,122,128);
   c.lineTo(147,164);c.quadraticCurveTo(149,172,140,174);c.lineTo(130,176);c.quadraticCurveTo(146,182,148,192);c.quadraticCurveTo(144,198,138,200);
   c.quadraticCurveTo(146,204,146,210);c.quadraticCurveTo(140,218,128,220);c.quadraticCurveTo(132,240,124,252);c.quadraticCurveTo(112,266,92,268);
-  c.lineTo(80,330);c.lineTo(84,1100);c.lineTo(0,1100);c.closePath();c.fill();
-  const hideGlass=SG.state==='gulls'&&SG.gull&&SG.gull.t>1.7;if(hideGlass){c.save();c.globalAlpha=0}
+  c.lineTo(80,330);c.lineTo(84,1100);c.lineTo(0,1100);c.closePath();c.fill();drawSantaHat(c);
+  const elfCarry=SG.elf&&SG.elf.t<.9;const hideGlass=(SG.state==='gulls'&&SG.gull&&SG.gull.t>1.7)||elfCarry;if(hideGlass){c.save();c.globalAlpha=0}
   const poly=sgWorld(L,SG.ang),path=p=>{c.beginPath();p.forEach((q,i)=>{const [x,y]=sx(q);i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()};
   const th=SG.ang,loc=(x,y)=>{const top=L.prof.at(-1);return sgRot([[x+top[1],y-L.H]],th)[0]};
   // Stem / base / handle
@@ -1437,12 +1497,13 @@ function sgDraw(){const cv=SG.cv;if(!cv)return;const L=SG_LEVELS[SG.lvl],dpr=win
   if(L.handle){c.lineWidth=9;c.strokeStyle='rgba(240,230,207,.30)';c.beginPath();const pts=[[60,170],[100,165],[104,60],[60,50]].map(([x,y])=>sx(loc(x,y)));c.moveTo(...pts[0]);c.bezierCurveTo(...pts[1],...pts[2],...pts[3]);c.stroke();c.lineWidth=2}
   // Stout and head
   const h=sgLevelAt(poly,SG.V);const liq=sgClip(poly,h);
-  if(liq.length>2){path(liq);const lo=Math.min(...liq.map(q=>q[1]));const g=c.createLinearGradient(0,PY-lo,0,PY-h);g.addColorStop(0,'#120a06');g.addColorStop(1,'#2a140b');c.fillStyle=g;c.fill();
+  if(liq.length>2){path(liq);const lo=Math.min(...liq.map(q=>q[1]));const g=c.createLinearGradient(0,PY-lo,0,PY-h);g.addColorStop(0,L.ginger?'#3a1d0c':'#120a06');g.addColorStop(1,L.ginger?'#6b3a1a':'#2a140b');c.fillStyle=g;c.fill();
+    if(L.ginger){c.save();path(liq);c.clip();c.fillStyle='rgba(222,160,90,.55)';for(let k=0;k<26;k++){const [ax,ay]=sx(loc(((k*37)%100-50)/50*L.prof[0][1],L.prof[0][0]+((k*53)%100)/100*(h-lo)));c.beginPath();c.arc(ax,ay,1.4,0,7);c.fill()}c.restore()}
     const head=sgClip(liq,h-sgFoam(h,lo),false);if(head.length>2){path(head);c.fillStyle='#eadcbc';c.fill()}}
   // Glass wall and glare
   path(poly);c.strokeStyle='rgba(240,230,207,.6)';c.lineWidth=3;c.stroke();c.fillStyle='rgba(240,230,207,.04)';c.fill();
   // The G, centred on the target line
-  const [gx,gy]=sx(loc(0,L.g));c.save();c.translate(gx,gy);c.rotate(-th);c.fillStyle='rgba(240,230,207,.82)';c.font=`900 ${L.gsize||44}px Georgia, "Times New Roman", serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('G',0,2);
+  const [gx,gy]=sx(loc(0,L.g));c.save();c.translate(gx,gy);c.rotate(-th);if(L.ginger){const gr=c.createLinearGradient(-20,0,20,0);gr.addColorStop(0,'#e10600');gr.addColorStop(.5,'#e10600');gr.addColorStop(.5,'#00a83a');gr.addColorStop(1,'#00a83a');c.fillStyle=gr}else c.fillStyle='rgba(240,230,207,.82)';c.font=`900 ${L.gsize||44}px Georgia, "Times New Roman", serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('G',0,2);
   c.strokeStyle='rgba(217,160,63,.55)';c.setLineDash([4,4]);c.lineWidth=1;const w=(()=>{let y=L.g,p=L.prof,i=p.findIndex(q=>q[0]>=y);if(i<=0)return p[0][1];const [y0,w0]=p[i-1],[y1,w1]=p[i];return w0+(w1-w0)*(y-y0)/(y1-y0)})();
   c.beginPath();c.moveTo(-w,0);c.lineTo(-24,0);c.moveTo(24,0);c.lineTo(w,0);c.stroke();c.restore();
   if(hideGlass)c.restore();
@@ -1458,37 +1519,42 @@ function sgDraw(){const cv=SG.cv;if(!cv)return;const L=SG_LEVELS[SG.lvl],dpr=win
     else{const u=t-1.7,im=I.carry;
       if(im.complete&&im.naturalWidth){const [cx,cy,cw,ch]=CROP.carry,w=270,h=w*ch/cw;c.drawImage(im,cx,cy,cw,ch,mid[0]-w*.36,mid[1]-h*.85,w,h)}
       flock.slice(1).forEach(([dx,dy,w,ph],i)=>bird(top[0]+dx+u*(170+i*60),top[1]+dy-u*(140+i*50),w,ph,1))}}
+  // December: an elf runs the next glass in, and gives a thumbs up on a split
+  if(SG.elf){const I=sgXm(),im=I.run,t=SG.elf.t;if(im.complete&&im.naturalWidth){const w=150,h=w*im.naturalHeight/im.naturalWidth,gx=sx(loc(0,L.H*.5))[0];
+    const x=t<.9?-160+(gx-40+160)*(t/.9):gx-40+(t-.9)*520,y=330+Math.abs(Math.sin(t*16))*-10;c.save();c.setTransform(dpr*s,0,0,dpr*s,0,0);c.drawImage(im,x-w*.65,y-h*.45,w,h);c.restore()}}
+  if((SG.state==='scored'||SG.state==='done')&&SG.res?.split&&isDecember()){const im=sgXm().thumbs;if(im.complete&&im.naturalWidth){c.save();c.setTransform(dpr*s,0,0,dpr*s,0,0);const w=110,h=w*im.naturalHeight/im.naturalWidth;c.drawImage(im,480-w-6,504-h-6,w,h);c.restore()}}
   // Result line after settling
   if(SG.state==='scored'||SG.state==='done'){const r=SG.res;if(r){c.setTransform(dpr*s,0,0,dpr*s,0,0);c.fillStyle=r.split?'#86c493':'#f0e6cf';c.font='900 30px "Big Shoulders Display", Impact, sans-serif';c.textAlign='center';
-    c.fillText(r.split?'SPLIT THE G!':`${Math.abs(r.mm).toFixed(1)} MM ${r.mm>0?'ABOVE':'BELOW'}`,330,60);c.font='700 20px "Barlow", sans-serif';c.fillText(`${r.pts} points`,330,88)}}}
-function sgPanel(){const p=SG.el?.querySelector('.sg-panel');if(!p)return;const L=SG_LEVELS[SG.lvl],total=SG.scores.reduce((a,b)=>a+(b||0),0),n=SG_BASE,unlocked=SG.lvl>=SG_BASE;
-  const btn=SG.state==='scored'?`<button class="btn" data-sg="next">${SG.lvl===SG_BASE-1?'Bonus glass: The Imperial':'Next glass'}</button>`:SG.state==='done'?`<button class="btn" data-sg="again">Play again</button>`:`<button class="btn sg-hold" data-sg="hold">Hold to drink</button>`;
+    c.fillText(r.split?(isDecember()?'🎄 MERRY SPLITMAS!':'SPLIT THE G!'):`${Math.abs(r.mm).toFixed(1)} MM ${r.mm>0?'ABOVE':'BELOW'}`,330,60);c.font='700 20px "Barlow", sans-serif';c.fillText(`${r.pts} points`,330,88)}}}
+function sgPanel(){const p=SG.el?.querySelector('.sg-panel');if(!p)return;const L=sgLevel(SG.lvl),total=SG.scores.reduce((a,b)=>a+(b||0),0),n=SG_BASE,unlocked=SG.lvl>=SG_BASE,nb=SG.state==='scored'&&SG.lvl>=SG_BASE-1?sgNextBonus(SG.lvl):-1;
+  const btn=SG.state==='scored'?`<button class="btn" data-sg="next">${nb>=0?`Bonus glass: ${esc(SG_LEVELS[nb].name)}`:'Next glass'}</button>`:SG.state==='done'?`<button class="btn" data-sg="again">Play again</button>`:`<button class="btn sg-hold" data-sg="hold">Hold to drink</button>`;
   p.innerHTML=`<div class="cardhead"><h3>${L.bonus?'Bonus glass':`Glass ${SG.lvl+1} of ${n}`}: ${esc(L.name)}</h3><span class="num">Total ${total}</span></div>
    <p class="small muted">${esc(L.note)} Hold to tip the glass, let go to set it down, and stop with the line where the stout meets the head right through the middle of the G. One gulp per glass.</p>
-   <div class="sg-dots">${SG_LEVELS.map((l,i)=>l.bonus&&!unlocked&&SG.scores[i]==null?'':`<span class="${l.bonus?'bonus ':''}${i<SG.lvl||SG.scores[i]!=null?'done':i===SG.lvl?'on':''}">${SG.scores[i]!=null?SG.scores[i]:l.bonus?'★':i+1}</span>`).join('')}</div>
-   ${SG.state==='scored'&&SG.lvl===SG_BASE-1?`<p><strong>${total} after six glasses.</strong> You broke ${SG_UNLOCK} and unlocked the Imperial, a bonus glass worth up to 100 more.</p>`:''}
-   ${SG.state==='done'?`<p><strong>Final: ${total}.</strong>${unlocked?'':` Break ${SG_UNLOCK} over six glasses to unlock the bonus Imperial glass.`} ${myMember()?'Saved to the leaderboard.':isPlayer()?'Tap “This is me” on the League tab to get on the leaderboard.':'Sign in on the League tab to get on the leaderboard.'}</p>`:''}
+   <div class="sg-dots">${SG_LEVELS.map((l,i)=>l.bonus&&SG.scores[i]==null&&!(SG.lvl>=SG_BASE-1&&SG.scores[SG_BASE-1]!=null&&sgEarned(i))?'':`<span class="${l.bonus?'bonus ':''}${i<SG.lvl||SG.scores[i]!=null?'done':i===SG.lvl?'on':''}">${SG.scores[i]!=null?SG.scores[i]:l.bonus?'★':i+1}</span>`).join('')}</div>
+   ${SG.state==='scored'&&SG.lvl===SG_BASE-1&&nb>=0?`<p><strong>${total} after six glasses.</strong> Unlocked: ${SG_LEVELS.slice(SG_BASE).filter((l,k)=>sgEarned(SG_BASE+k)).map(l=>esc(l.name)).join(' and ')}, worth up to 100 more each.</p>`:''}
+   ${SG.state==='done'?`<p><strong>Final: ${total}.</strong>${unlocked?'':` Break ${SG_UNLOCK} over six glasses to unlock the bonus Imperial.${sgMicroKnown()?` Score ${SG_MICRO}+ on three glasses for the Micro.`:' Rumor has it there’s another secret glass…'}`} ${myMember()?'Saved to the leaderboard.':isPlayer()?'Tap “This is me” on the League tab to get on the leaderboard.':'Sign in on the League tab to get on the leaderboard.'}</p>`:''}
    <div class="sg-btns">${btn}</div>`;
   const hb=p.querySelector('[data-sg="hold"]');if(hb)sgHoldOn(hb)}
-function sgHoldOn(el){const on=e=>{e.preventDefault();if(SG.state==='ready'||SG.state==='drinking'){SG.hold=true}},off=()=>{SG.hold=false};
+function sgHoldOn(el){const on=e=>{e.preventDefault();if((SG.state==='ready'&&!(SG.elf&&SG.elf.t<.9))||SG.state==='drinking'){SG.hold=true}},off=()=>{SG.hold=false};
   el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off));el.addEventListener('contextmenu',e=>e.preventDefault())}
 function sgEl(){if(SG.el)return SG.el;const d=document.createElement('section');d.className='panel sg';
   d.innerHTML=`<canvas class="sg-cv" aria-label="Pint glass. Hold to drink."></canvas><div class="sg-panel"></div>`;SG.el=d;SG.cv=d.querySelector('canvas');sgHoldOn(SG.cv);
   d.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;e.stopPropagation();
-    if(b.dataset.sg==='next')sgStart(SG.lvl+1);if(b.dataset.sg==='again'){SG.scores=[];sgStart(0)}});
+    if(b.dataset.sg==='next'){const nb=SG.lvl>=SG_BASE-1?sgNextBonus(SG.lvl):SG.lvl+1;if(nb>=0)sgStart(nb)}if(b.dataset.sg==='again'){SG.scores=[];sgStart(0)}});
   sgStart(0);return d}
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='splitg'&&!e.target.closest?.('input,textarea,select')){e.preventDefault();if(SG.state==='ready'||SG.state==='drinking')SG.hold=true}});
 document.addEventListener('keyup',e=>{if(e.code==='Space')SG.hold=false});
 function mountSplitG(){const m=$('#gameMount');if(!m)return;m.replaceWith(sgEl());sgPanel();if(!SG.raf){SG.last=0;SG.raf=requestAnimationFrame(sgStep)}}
 let sgOpen=null;
 function viewSplitG(){const rows=Object.entries(S.splitg||{}).map(([id,v])=>({m:S.members.find(x=>x.id===id),...v})).filter(r=>r.m).sort((a,b)=>b.best-a.best);
-  const lvRow=(label,arr)=>arr?`<tr><td class="l small">${label}</td>${SG_LEVELS.map((_,i)=>`<td class="num">${arr[i]??'–'}</td>`).join('')}<td class="num total">${arr.reduce((a,b)=>a+(b||0),0)}</td></tr>`:'';
-  const detail=r=>`<tr class="detail"><td colspan="6"><div class="scroll"><table><tr><th class="l"></th>${SG_LEVELS.map(L=>`<th>${esc(L.name)}</th>`).join('')}<th>Total</th></tr>
+  const lvShow=SG_LEVELS.map((l,i)=>l.bonus!==2||sgMicroKnown());
+  const lvRow=(label,arr)=>arr?`<tr><td class="l small">${label}</td>${SG_LEVELS.map((_,i)=>lvShow[i]?`<td class="num">${arr[i]??'–'}</td>`:'').join('')}<td class="num total">${arr.reduce((a,b)=>a+(b||0),0)}</td></tr>`:'';
+  const detail=r=>`<tr class="detail"><td colspan="${sgMicroKnown()?7:6}"><div class="scroll"><table><tr><th class="l"></th>${SG_LEVELS.map((L,i)=>lvShow[i]?`<th>${esc(L.name)}</th>`:'').join('')}<th>Total</th></tr>
     ${lvRow('High-score run',r.bestLevels)}${lvRow('Last run',r.lastLevels)}${lvRow('Best ever per glass',r.topLevels)}</table></div>${r.bestLevels?'':'<p class="small muted">Glass-by-glass scores start with the next run.</p>'}</td></tr>`;
   return signInNote('save your Split the G scores')+`<div id="gameMount"></div>
-  <section class="panel"><div class="cardhead"><h2>Leaderboard</h2><span class="small muted">Best run total, including the bonus Imperial</span></div>
-  ${rows.length?`<div class="scroll"><table><tr><th class="l">#</th><th class="l">Name</th><th>High score</th><th>Imperial</th><th>Last run</th><th>Runs</th></tr>${rows.map((r,i)=>`<tr class="click" data-open="sg:${r.m.id}" aria-expanded="${sgOpen===r.m.id}"><td class="num l">${i+1}</td><td class="l">${whoHtml(r.m.id)}</td><td class="num total">${r.best}</td><td class="num">${r.topLevels?.[SG_BASE]??'–'}</td><td class="num">${r.last??''}</td><td class="num">${r.runs||1}</td></tr>`+(sgOpen===r.m.id?detail(r):'')).join('')}</table></div>`:'<p class="small muted">No scores yet. Be the first.</p>'}
-  <p class="small muted">Each glass scores up to 100: a split (within 1.5 mm of the middle of the G) is 100, and you lose 5 points for every millimetre off after that. Later glasses pour faster. Break ${SG_UNLOCK} over the six to unlock the bonus Imperial: a giant pint with a tiny G, a slow pour and a 0.75 mm split, worth up to 100 more (so the best possible run is 700). Tap a name to see their score on each glass.</p></section>`}
+  <section class="panel"><div class="cardhead"><h2>Leaderboard</h2><span class="small muted">Best run total, including bonus glasses</span></div>
+  ${rows.length?`<div class="scroll"><table><tr><th class="l">#</th><th class="l">Name</th><th>High score</th><th>Imperial</th>${sgMicroKnown()?'<th>Micro</th>':''}<th>Last run</th><th>Runs</th></tr>${rows.map((r,i)=>`<tr class="click" data-open="sg:${r.m.id}" aria-expanded="${sgOpen===r.m.id}"><td class="num l">${i+1}</td><td class="l">${whoHtml(r.m.id)}</td><td class="num total">${r.best}</td><td class="num">${r.topLevels?.[SG_BASE]??'–'}</td>${sgMicroKnown()?`<td class="num">${r.topLevels?.[SG_BASE+1]??'–'}</td>`:''}<td class="num">${r.last??''}</td><td class="num">${r.runs||1}</td></tr>`+(sgOpen===r.m.id?detail(r):'')).join('')}</table></div>`:'<p class="small muted">No scores yet. Be the first.</p>'}
+  <p class="small muted">Each glass scores up to 100: a split (within 1.5 mm of the middle of the G) is 100, and you lose 5 points for every millimetre off after that. Later glasses pour faster. Break ${SG_UNLOCK} over the six to unlock the bonus Imperial: a giant pint with a tiny G, a slow pour and a 0.75 mm split, worth up to 100 more.${sgMicroKnown()?` Score ${SG_MICRO}+ on three of the six to unlock the Micro: a shot-sized pint that pours in a blink, also worth up to 100. The best possible run is 800.`:' There may be more than one secret glass.'} Tap a name to see their score on each glass.</p></section>`}
 
 /* ================= Commissioner pranks (just for fun) =================
    The commissioner arms a prank for one player on the League tab. It runs once for that player, signed in as themselves,
@@ -1498,6 +1564,7 @@ const PRANK_TYPES={
   avs:{name:'Avalanche flood',when:'Split the G, glass 3',about:'Stout floods the screen, then “Are you an Avalanche fan?… Then why didn’t you draft them?”'},
   bama:{name:'Iron Bowl wellness check',when:'next time they open the site',about:'“Is you okay?” then the Auburn 30, Alabama 23 final, with a tiger chasing an elephant.'},
   cannon:{name:'Cannon identity check',when:'next time they open the site',about:'Confirms their first name is Cannon, then asks why they chose Everton when Arsenal’s crest has a cannon.'},
+  blizzard:{name:'Blizzard',when:'next time they open the site',about:'Snow piles up until the screen is buried; they swipe to shovel it off, then a snowman says Merry Christmas.'},
   gulls:{name:'Seagull heist',when:'Split the G, glass 2',about:'Seagulls swoop in and fly off with the pint. “Try again when Brighton wins again.”'}};
 let prankShown={};
 // meta/prank holds {list:{key:{type,target,armed,at}}}; the first version stored one Avalanche prank at the top level.
@@ -1536,10 +1603,29 @@ function runPrank(type,opts={}){const e=opts.entry,force=!e,m=force?null:myMembe
       no:()=>o.box(`<div class="prank-title">⚠ Verification failed</div><p>Our records say otherwise. Please try again.</p><div class="prank-btns"><button data-p="ask">Try again</button></div>`),
       yes:()=>o.box(`<div class="prank-title">⚠ Follow-up required</div><p>Thank you, ${esc(nm)}. One more question:</p><div class="prank-q">Then why did you choose Everton, when Arsenal’s crest has a cannon on it?</div><div class="prank-btns"><button data-p="fire">Family reasons</button><button data-p="fire">I make bad decisions</button></div>`),
       fire:()=>o.box(`<div class="prank-title">✓ Answer recorded</div><img class="prank-gif wide" alt="" src="arsenal_vs_everton.gif"><p>A cannon has been fired in your honor.</p><p class="prank-small">Brought to you by the Commissioner. Up the Arsenal.</p><div class="prank-btns"><button data-p="done">Close</button></div>`)},'ask');return}
+  if(type==='blizzard'){runBlizzard(()=>{if(e)prankRecord(e,['shoveled']);opts.onDone&&opts.onDone()});return}
   if(type==='gulls'){const o=prankOverlay(false);
     run(o,{msg:()=>o.box(`<div class="prank-title">⚠ Pint stolen</div><p>Seagulls have made off with your pint. 🐦🍺</p><div class="prank-q">You can try again when Brighton wins again.</div><p class="prank-small">Just kidding. The Commissioner has poured you a fresh one.</p><div class="prank-btns"><button data-p="done">Fine.</button></div>`)},'msg');return}}
+// Blizzard: snow piles up over the page, then they wipe it off with a finger (or mouse).
+function runBlizzard(done){const ov=document.createElement('div');ov.className='blizzard';ov.innerHTML='<canvas></canvas><div class="bz-msg" style="opacity:0"><b>⚠ Blizzard warning</b>Your screen is snowed in. Shovel it out to continue.</div>';document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const cv=ov.querySelector('canvas'),msg=ov.querySelector('.bz-msg'),dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  // Build up: flakes fall and the white layer thickens over about 4 seconds
+  const t0=performance.now();let ready=false;const flakes=[];
+  const paintSnow=a=>{c.globalCompositeOperation='source-over';c.fillStyle=`rgba(250,252,255,${a})`;c.fillRect(0,0,W,H)};
+  (function pile(t){const u=Math.min(1,(t-t0)/4000);c.clearRect(0,0,W,H);paintSnow(u*u);
+    for(let i=0;i<6;i++)flakes.push({x:Math.random()*W,y:-5,r:2+Math.random()*3,v:120+Math.random()*160});
+    c.fillStyle='#fff';flakes.forEach(f=>{f.y+=f.v/60;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()});
+    if(u<1)requestAnimationFrame(pile);else{paintSnow(1);for(let i=0;i<500;i++){c.fillStyle=`rgba(225,232,240,${Math.random()*.6})`;c.beginPath();c.arc(Math.random()*W,Math.random()*H,2+Math.random()*10,0,7);c.fill()}ready=true;msg.style.opacity=1}})(t0);
+  let last=null,cleared=false;
+  const shovel=(x,y)=>{c.globalCompositeOperation='destination-out';c.lineCap='round';c.lineWidth=Math.max(48,W/9);c.beginPath();c.moveTo(last?last[0]:x,last?last[1]:y);c.lineTo(x,y);c.stroke();last=[x,y]};
+  const check=()=>{const d=c.getImageData(0,0,cv.width,cv.height).data;let on=0,n=0;for(let i=3;i<d.length;i+=4*97){n++;if(d[i]>40)on++}return 1-on/n};
+  ov.addEventListener('pointerdown',e=>{if(!ready)return;msg.style.opacity=0;last=null;shovel(e.clientX,e.clientY);ov.setPointerCapture(e.pointerId)});
+  ov.addEventListener('pointermove',e=>{if(!ready||!(e.buttons||e.pointerType==='touch')||!last)return;shovel(e.clientX,e.clientY)});
+  ov.addEventListener('pointerup',()=>{last=null;if(!cleared&&check()>.72){cleared=true;finish()}});
+  const finish=()=>{c.clearRect(0,0,W,H);const d=document.createElement('div');d.className='bz-done';d.innerHTML=`<div><div class="bz-sign"><img src="snowman-sign.png" alt=""><span>Merry Christmas from the Commissioner</span></div><button class="btn bz-close">Thanks…</button></div>`;ov.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+    d.querySelector('.bz-close').addEventListener('click',()=>{ov.remove();document.body.style.overflow='';done&&done()})}}
 // Pranks that go off when the player opens the site.
-function prankOnOpen(){for(const t of ['bama','cannon']){const e=prankDue(t);if(e){prankShown[e.at]=1;setTimeout(()=>runPrank(t,{entry:e}),900);return}}}
+function prankOnOpen(){for(const t of ['bama','cannon','blizzard']){const e=prankDue(t);if(e){prankShown[e.at]=1;setTimeout(()=>runPrank(t,{entry:e}),900);return}}}
 function prankPanel(){if(!isCommish)return '';const list=Object.entries(prankList()).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at)));
   const rows=list.map(([k,e])=>{const m=S.members.find(x=>x.id===e.target),seen=prankSeen(m,e),res=m&&(m.pranks?.[e.at]||m.prank);
     return `<div><span><strong>${esc(PRANK_TYPES[e.type]?.name||e.type)}</strong> → ${esc(m?.name||'?')} <span class="muted small">${seen?`✓ saw it ${new Date(res.seenAt).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})} ${(res.answers||[]).filter(a=>a!=='scan').length?` · clicked ${esc(res.answers.filter(a=>a!=='scan').join(' → '))}`:''}`:e.armed?'armed, waiting':'off'}</span></span>${e.armed&&!seen?`<button class="btn ghost small" data-prankoff="${esc(k)}">Disarm</button>`:''}</div>`}).join('');
@@ -1548,6 +1634,40 @@ function prankPanel(){if(!isCommish)return '';const list=Object.entries(prankLis
    <div class="row" style="align-items:center;margin-top:8px"><select id="prankType">${Object.entries(PRANK_TYPES).map(([k,t])=>`<option value="${k}">${esc(t.name)}</option>`).join('')}</select><select id="prankTarget">${S.members.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="btn small" data-act="prankArm">Arm</button></div>
    ${rows?`<div class="list" style="margin-top:8px">${rows}</div>`:''}</section>`}
 
+/* ================= December: lights, snow, Santa hat (on automatically all month) ================= */
+const isDecember=()=>new Date().getMonth()===11;
+let snowOn=(()=>{try{return localStorage.getItem('gg-snow')!=='off'}catch(_){return true}})();
+const SNOW={flakes:[],until:0,next:0,raf:0};
+function festiveSetup(){const lights=$('#xmasLights'),btn=$('#snowBtn');if(!isDecember()){lights.hidden=true;btn.hidden=true;return}
+  if(lights.hidden){lights.hidden=false;const nb=Math.max(8,Math.round(innerWidth/48));lights.innerHTML=Array.from({length:nb},(_,i)=>`<i class="c${i%4}" style="animation-delay:${(.4+i*.12).toFixed(2)}s,${(.65+i*.12+(i*.53)%2).toFixed(2)}s;background:#555"></i>`).join('')}
+  btn.hidden=false;btn.textContent=snowOn?'❄ Snow: on':'❄ Snow: off';btn.setAttribute('aria-pressed',String(snowOn))}
+function snowAllowed(){return isDecember()&&snowOn&&(tab==='standings'||tab==='games')}
+// Light snowfall for about 18 seconds every few minutes on the Standings and Games tabs.
+function snowTick(t){const cv=$('#snow');if(!snowAllowed()){cv.style.display='none';SNOW.flakes=[];SNOW.raf=0;document.body.classList.remove('dust','melt');return}
+  const now=performance.now();if(!SNOW.next)SNOW.next=now+2000;if(now>SNOW.next){document.body.classList.remove('melt');document.body.classList.add('dust');clearTimeout(SNOW.mt);SNOW.mt=setTimeout(()=>{document.body.classList.remove('dust');document.body.classList.add('melt');setTimeout(()=>document.body.classList.remove('melt'),26000)},18000+120000);SNOW.until=now+18000;SNOW.next=now+18000+150000+Math.random()*90000}
+  const dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  if(now<SNOW.until&&SNOW.flakes.length<Math.min(140,W/4))for(let i=0;i<2;i++)SNOW.flakes.push({x:Math.random()*W,y:-10,r:1+Math.random()*2.6,v:30+Math.random()*50,w:Math.random()*6.28});
+  cv.style.display=SNOW.flakes.length?'block':'none';
+  const dt=1/60;SNOW.flakes=SNOW.flakes.filter(f=>{f.y+=f.v*dt;f.w+=dt*1.5;f.x+=Math.sin(f.w)*.5;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill();return f.y<H+10});
+  SNOW.raf=requestAnimationFrame(snowTick)}
+let rudolphNext=0;
+function rudolphFly(){if(document.querySelector('.rudolph'))return;const f=['rudolph-1.png','rudolph-2.png'],img=document.createElement('img');img.className='rudolph';img.alt='Rudolph';img.src=f[0];document.body.appendChild(img);
+  const W=innerWidth,y=70+Math.random()*120,dur=7000,t0=performance.now();let k=0,caught=false;
+  const fr=setInterval(()=>{k^=1;img.src=f[k]},170);
+  img.addEventListener('click',e=>{if(caught)return;caught=true;const g=document.createElement('div');g.className='gift-pop';g.textContent='🎁';g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';document.body.appendChild(g);setTimeout(()=>g.remove(),1500);toast('Ho ho ho! You found Rudolph. 🎁')});
+  (function step(t){const u=(t-t0)/dur;if(u>=1||!document.body.contains(img)){clearInterval(fr);img.remove();return}img.style.transform=`translate(${-120+u*(W+240)}px,${y+Math.sin(u*9)*14}px)`;img.style.left='0';img.style.top='0';requestAnimationFrame(step)})(t0)}
+function rudolphTick(){if(!isDecember())return;const now=performance.now();if(!rudolphNext)rudolphNext=now+25000;if(now>rudolphNext){rudolphNext=now+180000+Math.random()*180000;if(!document.hidden)rudolphFly()}}
+setInterval(rudolphTick,5000);
+function snowKick(){festiveSetup();if(snowAllowed()&&!SNOW.raf)SNOW.raf=requestAnimationFrame(snowTick)}
+$('#snowBtn').addEventListener('click',()=>{snowOn=!snowOn;try{localStorage.setItem('gg-snow',snowOn?'on':'off')}catch(_){}snowKick()});
+// Santa hat on the Split the G drinker, drawn in the drinker's coordinates.
+function drawSantaHat(c){if(!isDecember())return;c.save();
+  // Red cap sitting on the head, its tip flopping forward with a white pompom, and a white fur brim across the forehead.
+  c.fillStyle='#c8102e';c.beginPath();c.moveTo(-4,40);c.quadraticCurveTo(30,-8,96,6);c.quadraticCurveTo(150,20,166,62);c.quadraticCurveTo(150,58,130,50);c.quadraticCurveTo(122,66,116,80);c.closePath();c.fill();
+  c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(96,6);c.quadraticCurveTo(150,20,166,62);c.quadraticCurveTo(150,58,130,50);c.quadraticCurveTo(118,30,96,6);c.fill();
+  c.fillStyle='#f4efe2';c.beginPath();c.arc(168,66,10,0,7);c.fill();
+  c.beginPath();c.moveTo(-6,30);c.quadraticCurveTo(60,40,120,72);c.lineTo(114,90);c.quadraticCurveTo(56,58,-8,50);c.closePath();c.fill();c.restore()}
 /* ================= Live data ================= */
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 try{tab=localStorage.getItem('gg-tab')||tab}catch(_){}
