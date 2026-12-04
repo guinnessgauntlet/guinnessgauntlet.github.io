@@ -30,12 +30,12 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .in{max-width:840px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.xmas-lights{display:flex;justify-content:space-around;overflow:hidden;height:34px;position:relative;padding:0 4px;background:var(--cream)}
-.xmas-lights::before{content:'';position:absolute;left:-2%;right:-2%;top:-16px;height:26px;border-bottom:2.5px solid #1f3d1f;border-radius:0 0 50% 50%/0 0 100% 100%}
-.xmas-lights i{position:relative;top:9px;width:10px;height:17px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:#555;filter:brightness(.45);animation:bulbOn .25s ease-out forwards,twinkle 2.2s ease-in-out infinite}
+.xmas-lights{display:flex;justify-content:space-around;overflow:hidden;height:46px;position:relative;padding:0 4px;background:var(--cream)}
+.xmas-lights::before{content:'';position:absolute;left:-2%;right:-2%;top:-6px;height:26px;border-bottom:2.5px solid #1f3d1f;border-radius:0 0 50% 50%/0 0 100% 100%}
+.xmas-lights i{position:relative;top:19px;width:10px;height:17px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:#555;filter:brightness(.45);animation:bulbOn .25s ease-out forwards,twinkle 2.2s ease-in-out infinite}
 .xmas-lights i::before{content:'';position:absolute;left:2px;top:-5px;width:6px;height:6px;background:#2b2b2b;border-radius:1px 1px 0 0}
 .xmas-lights i::after{content:'';position:absolute;left:2px;top:3px;width:3px;height:6px;border-radius:50%;background:rgba(255,255,255,.75)}
-.xmas-lights i:nth-child(odd){top:12px}
+.xmas-lights i:nth-child(odd){top:22px}
 .xmas-lights i.c0{--b:#ff1a1a}.xmas-lights i.c1{--b:#00d448}.xmas-lights i.c2{--b:#1f6bff}.xmas-lights i.c3{--b:#ffd400}
 @keyframes bulbOn{to{background:var(--b);filter:brightness(1);box-shadow:0 0 10px 3px var(--b)}}
 @keyframes twinkle{0%,100%{box-shadow:0 0 10px 3px var(--b)}50%{box-shadow:0 0 4px 1px var(--b);filter:brightness(.8)}}
@@ -218,6 +218,8 @@ textarea{font:inherit;color:var(--cream);background:var(--panel2);border:1px sol
 .sgu-card p{font-size:15px;margin:0 0 14px}.sgu-go{font-size:18px;padding:12px 34px}
 .sgu-confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:sguFall linear forwards}
 @keyframes sguFall{to{top:110%;transform:rotate(720deg)}}
+.mg-switch{margin:0 0 12px}.sg-cv.pp-cv{aspect-ratio:480/600}.pp-steps{margin:6px 0 8px;padding-left:20px}.pp-steps li{margin:3px 0}
+.pp-ctl{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}.pp-break>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule)}.pp-break .num{font-family:var(--f-mono);white-space:nowrap}
 .sg-hold{min-width:220px;padding:14px 18px;font-size:17px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mside{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 .mside+.mside{border-top:1px solid var(--rule)}
@@ -323,7 +325,7 @@ textarea{font:inherit;color:var(--cream);background:var(--panel2);border:1px sol
   <button id="tab-games" role="tab" data-tab="games" aria-selected="false">Games</button>
   <button id="tab-draft" role="tab" data-tab="draft" aria-selected="false">Draft</button>
   <button id="tab-stats" role="tab" data-tab="stats" aria-selected="false">Stats</button>
-  <button id="tab-splitg" role="tab" data-tab="splitg" aria-selected="false">Split the G</button>
+  <button id="tab-splitg" role="tab" data-tab="splitg" aria-selected="false">Mini-Games</button>
   <button id="tab-scores" role="tab" data-tab="scores" aria-selected="false">Scores</button>
   <button id="tab-league" role="tab" data-tab="league" aria-selected="false">League</button>
 </div></nav>
@@ -602,8 +604,8 @@ function render(){
   const others=liveSeasons().filter(k=>k!==viewSeason);
   const banner=others.length?`<div class="notice" style="color:var(--cream)">${others.map(k=>k<viewSeason?`Season ${k} is still finishing (it ends around ${fmtDay(seasonEnd(k))}). <button class="btn ghost small" data-season="${k}">View season ${k}</button>`:`Season ${k} has started. <button class="btn ghost small" data-season="${k}">View season ${k}</button>`).join(' ')}</div>`:'';
   document.querySelectorAll('.ctip').forEach(x=>x.remove());
-  $('#view').innerHTML=(tab==='games'||tab==='splitg'?'':banner)+({standings:viewStandings,games:viewGames,draft:viewDraft,scores:viewScores,stats:viewStats,splitg:viewSplitG,league:viewLeague}[tab])();
-  if(tab==='splitg')mountSplitG();
+  $('#view').innerHTML=(tab==='games'||tab==='splitg'?'':banner)+({standings:viewStandings,games:viewGames,draft:viewDraft,scores:viewScores,stats:viewStats,splitg:viewMini,league:viewLeague}[tab])();
+  if(tab==='splitg'){if(mgGame==='pour')mountPour();else mountSplitG()}
   tick();
   setTimeout(saveSnapshots,0);
   snowKick();
@@ -1290,6 +1292,7 @@ $('#view').addEventListener('click',async e=>{
   if(ds.claim){const m=S.members.find(x=>x.id===ds.claim);m.uid=me;m.google=true;render();try{await db.doc('members/'+m.id).set((({id,...r})=>r)(m))}catch(err){fail(err)}return}
   if(ds.unclaim){const m=S.members.find(x=>x.id===ds.unclaim);delete m.uid;delete m.google;render();try{await db.doc('members/'+m.id).set((({id,...r})=>r)(m))}catch(err){fail(err)}return}
   if(ds.del){confirmKey='del:'+ds.del;render();return}
+  if(ds.mg){mgGame=ds.mg==='pour'?'pour':'sg';try{localStorage.setItem('gg-mg',mgGame)}catch(_){}render();return}
   if(ds.repick){const [id,dv]=ds.repick.split(':'),m=S.members.find(x=>x.id===id);if(!m)return;
     m.repicks={...(m.repicks||{}),[viewSeason]:Math.max(0,repicksOf(m)+Number(dv))};render();const {id:_,...rest}=m;try{await db.doc('members/'+id).set(rest)}catch(err){fail(err)}return}
   if(ds.evdraft){confirmKey='ev:'+ds.evdraft;evOrder=evOrderFor('reverse');render();return}
@@ -1439,9 +1442,9 @@ function sgUnlockSplash(lvl){const L=SG_LEVELS[lvl],total=sgBaseTotal(SG.scores)
 // December: a New Orleans pub behind the game (the tree is part of the picture). Loaded only when the game opens.
 let SG_PUB=null,SG_XM=null;
 function sgXm(){if(!SG_XM){const mk=src=>{const i=new Image();i.src=src;return i};SG_XM={run:mk('elf.png'),thumbs:mk('elf-thumbs.png')}}return SG_XM}
-function sgDrawPub(c){if(!isDecember())return;if(!SG_PUB){const mk=src=>{const i=new Image();i.src=src;return i};SG_PUB={bg:mk('pub.jpg')}}
-  const {bg}=SG_PUB;if(bg.complete&&bg.naturalWidth){const h=504,w=h*bg.naturalWidth/bg.naturalHeight;c.drawImage(bg,-(w-480)*.97,0,w,h)}
-  c.fillStyle='rgba(14,9,6,.38)';c.fillRect(0,0,480,504)}
+function sgDrawPub(c,H=504){if(!isDecember())return;if(!SG_PUB){const mk=src=>{const i=new Image();i.src=src;return i};SG_PUB={bg:mk('pub.jpg')}}
+  const {bg}=SG_PUB;if(bg.complete&&bg.naturalWidth){const h=H,w=h*bg.naturalWidth/bg.naturalHeight;c.drawImage(bg,-(w-480)*.97,0,w,h)}
+  c.fillStyle='rgba(14,9,6,.38)';c.fillRect(0,0,480,H)}
 function sgStart(lvl){const L=sgLevel(lvl);if(lvl>0&&isDecember()&&SG.state!=='gulls')SG.elf={t:0};else SG.elf=null;SG.lvl=lvl;SG.ang=0;SG.vel=0;SG.hold=false;SG.state='ready';SG.res=null;SG.settle=0;SG.ox=0;SG.oy=0;SG.gull=null;
   SG.V0=sgArea(sgClip(sgPoly(L),L.H-7));SG.V=SG.V0;sgPanel();sgDraw()}
 // In December, glass 2 becomes a gingerbread stout.
@@ -1456,7 +1459,7 @@ async function sgFinish(){const total=SG.scores.reduce((a,b)=>a+(b||0),0),m=myMe
   if(!m||!db)return;const cur=S.splitg?.[m.id]||{},lv=SG_LEVELS.map((_,i)=>SG.scores[i]??(SG_LEVELS[i].bonus?null:0)),isBest=total>(cur.best||0);
   const doc={best:Math.max(cur.best||0,total),bestLevels:isBest||!cur.bestLevels?lv:cur.bestLevels,last:total,lastLevels:lv,
     topLevels:lv.map((v,i)=>v==null&&cur.topLevels?.[i]==null?null:Math.max(v||0,cur.topLevels?.[i]||0)),runs:(cur.runs||0)+1,at:new Date().toISOString(),season:viewSeason};
-  try{await db.doc('splitg/'+m.id).set(doc);S.splitg={...(S.splitg||{}),[m.id]:doc};render();if(total>(cur.best||0))toast(`New personal best: ${total}`)}
+  try{await db.doc('splitg/'+m.id).set(doc,{merge:true});S.splitg={...(S.splitg||{}),[m.id]:{...cur,...doc}};render();if(total>(cur.best||0))toast(`New personal best: ${total}`)}
   catch(err){toast('Score not saved. The database rules need the Split the G line added.')}}
 function sgStep(t){if(!SG.el?.isConnected){SG.raf=0;return}const dt=Math.min(.05,(t-(SG.last||t))/1000);SG.last=t;
   const L=sgLevel(SG.lvl);
@@ -1542,11 +1545,11 @@ function sgEl(){if(SG.el)return SG.el;const d=document.createElement('section');
   d.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;e.stopPropagation();
     if(b.dataset.sg==='next'){const nb=SG.lvl>=SG_BASE-1?sgNextBonus(SG.lvl):SG.lvl+1;if(nb>=0)sgStart(nb)}if(b.dataset.sg==='again'){SG.scores=[];sgStart(0)}});
   sgStart(0);return d}
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='splitg'&&!e.target.closest?.('input,textarea,select')){e.preventDefault();if(SG.state==='ready'||SG.state==='drinking')SG.hold=true}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='splitg'&&mgGame==='sg'&&!e.target.closest?.('input,textarea,select')){e.preventDefault();if(SG.state==='ready'||SG.state==='drinking')SG.hold=true}});
 document.addEventListener('keyup',e=>{if(e.code==='Space')SG.hold=false});
 function mountSplitG(){const m=$('#gameMount');if(!m)return;m.replaceWith(sgEl());sgPanel();if(!SG.raf){SG.last=0;SG.raf=requestAnimationFrame(sgStep)}}
 let sgOpen=null;
-function viewSplitG(){const rows=Object.entries(S.splitg||{}).map(([id,v])=>({m:S.members.find(x=>x.id===id),...v})).filter(r=>r.m).sort((a,b)=>b.best-a.best);
+function viewSplitG(){const rows=Object.entries(S.splitg||{}).map(([id,v])=>({m:S.members.find(x=>x.id===id),...v})).filter(r=>r.m&&r.best!=null).sort((a,b)=>b.best-a.best);
   const lvShow=SG_LEVELS.map((l,i)=>l.bonus!==2||sgMicroKnown());
   const lvRow=(label,arr)=>arr?`<tr><td class="l small">${label}</td>${SG_LEVELS.map((_,i)=>lvShow[i]?`<td class="num">${arr[i]??'–'}</td>`:'').join('')}<td class="num total">${arr.reduce((a,b)=>a+(b||0),0)}</td></tr>`:'';
   const detail=r=>`<tr class="detail"><td colspan="${sgMicroKnown()?7:6}"><div class="scroll"><table><tr><th class="l"></th>${SG_LEVELS.map((L,i)=>lvShow[i]?`<th>${esc(L.name)}</th>`:'').join('')}<th>Total</th></tr>
@@ -1555,6 +1558,161 @@ function viewSplitG(){const rows=Object.entries(S.splitg||{}).map(([id,v])=>({m:
   <section class="panel"><div class="cardhead"><h2>Leaderboard</h2><span class="small muted">Best run total, including bonus glasses</span></div>
   ${rows.length?`<div class="scroll"><table><tr><th class="l">#</th><th class="l">Name</th><th>High score</th><th>Imperial</th>${sgMicroKnown()?'<th>Micro</th>':''}<th>Last run</th><th>Runs</th></tr>${rows.map((r,i)=>`<tr class="click" data-open="sg:${r.m.id}" aria-expanded="${sgOpen===r.m.id}"><td class="num l">${i+1}</td><td class="l">${whoHtml(r.m.id)}</td><td class="num total">${r.best}</td><td class="num">${r.topLevels?.[SG_BASE]??'–'}</td>${sgMicroKnown()?`<td class="num">${r.topLevels?.[SG_BASE+1]??'–'}</td>`:''}<td class="num">${r.last??''}</td><td class="num">${r.runs||1}</td></tr>`+(sgOpen===r.m.id?detail(r):'')).join('')}</table></div>`:'<p class="small muted">No scores yet. Be the first.</p>'}
   <p class="small muted">Each glass scores up to 100: a split (within 1.5 mm of the middle of the G) is 100, and you lose 5 points for every millimetre off after that. Later glasses pour faster. Break ${SG_UNLOCK} over the six to unlock the bonus Imperial: a giant pint with a tiny G, a slow pour and a 0.75 mm split, worth up to 100 more.${sgMicroKnown()?` Score ${SG_MICRO}+ on three of the six to unlock the Micro: a shot-sized pint that pours in a blink, also worth up to 100. The best possible run is 800.`:' There may be more than one secret glass.'} Tap a name to see their score on each glass.</p></section>`}
+
+/* ================= The Perfect Pour =================
+   Side view under a tap. Tilt 45° or stand it at 90°, hold to pour. New stout comes in as a cloudy surge that
+   settles into dark stout plus head. Pour about 3/4, let it settle upright, top it off, then serve.
+   No timer while pouring; the result shows the total time against Guinness's 119.5 seconds. One ranked pour a day. */
+const PP_GLASS={H:270,prof:[[0,54],[24,53.5],[56,53.9],[88,57.8],[120,64.6],[153,70.9],[185,73.5],[201,73.6],[217,72.7],[233,71.1],[250,69],[270,65.4]]},PP_MM=150/270,PP_RATE=3150,PP_TAU=20,PP_DOME=7,PP_PERFECT=119.5;
+const PP={el:null,cv:null,raf:0,last:0};
+let mgGame=(()=>{try{return localStorage.getItem('gg-mg')==='pour'?'pour':'sg'}catch(_){return 'sg'}})();
+const ppPoly=()=>sgPoly(PP_GLASS);
+const ppCapUp=sgArea(sgClip(ppPoly(),PP_GLASS.H)),ppTopW=PP_GLASS.prof.at(-1)[1]*2;
+// Height (glass units) the given volume reaches standing upright, including a dome above the rim.
+function ppLevelUp(v){if(v<=0)return 0;if(v>ppCapUp)return PP_GLASS.H+(v-ppCapUp)/ppTopW;return sgLevelAt(ppPoly(),v)}
+// Glass rotated about the middle of its mouth (which stays under the tap). th in radians, 0 = upright.
+function ppWorld(th){return sgRot(ppPoly().map(([x,y])=>[x,y-PP_GLASS.H]),th)}
+const ppToday=()=>dayKey();
+const ppMine=()=>{const m=myMember();return m?S.splitg?.[m.id]?.pour||null:null};
+function ppReset(){Object.assign(PP,{state:'ready',ang:0,target:0,hold:false,D:0,Cd:0,Cf:0,F:0,spilled:0,t:0,t0:null,segs:[],gaps:[],cur:null,gap:null,res:null,serveT:0,bub:[]})}
+ppReset();
+const ppTotal=()=>PP.D+PP.Cd+PP.Cf+PP.F;
+// Share of a pour that ends up as head: a tilted pour down the side makes little; straight down into a near-empty glass makes a lot.
+const ppFoamFrac=()=>PP.ang>Math.PI/6?.06:.34-.12*Math.min(1,ppLevelUp(ppTotal())/PP_GLASS.H);
+function ppStep(t){if(!PP.el?.isConnected){PP.raf=0;return}const dt=Math.min(.05,(t-(PP.last||t))/1000);PP.last=t;
+  if(PP.state==='ready'||PP.state==='pouring'||PP.state==='serving'){
+    if(PP.t0!=null)PP.t+=dt;
+    const goal=PP.target*Math.PI/180,sp=1.9*dt;PP.ang+=Math.max(-sp,Math.min(sp,goal-PP.ang));
+    const pouring=PP.hold&&PP.state!=='serving';
+    if(pouring&&!PP.cur){if(PP.t0==null){PP.t0=t;ppStarted()}if(PP.gap){PP.gap.t1=PP.t;PP.gaps.push(PP.gap);PP.gap=null}
+      PP.cur={t0:PP.t,v45:0,v90:0,cloud:(PP.Cd+PP.Cf)/Math.max(1,PP.D+PP.Cd+PP.Cf)};PP.state='pouring'}
+    if(!pouring&&PP.cur){PP.cur.t1=PP.t;PP.cur.fill=ppLevelUp(ppTotal())/PP_GLASS.H;PP.segs.push(PP.cur);PP.cur=null;PP.gap={t0:PP.t,up:0};ppPanel()}
+    if(PP.gap&&PP.ang<.1)PP.gap.up+=dt;
+    if(pouring){const v=PP_RATE*dt,f=ppFoamFrac();PP.Cd+=v*(1-f);PP.Cf+=v*f;PP.ang>Math.PI/6?PP.cur.v45+=v:PP.cur.v90+=v}
+    // Settling: the surge clears from the bottom up
+    const k=1-Math.exp(-dt/(PP.state==='serving'?.25:PP_TAU)),dd=PP.Cd*k,df=PP.Cf*k;PP.Cd-=dd;PP.Cf-=df;PP.D+=dd;PP.F+=df;
+    // Spill anything over the lowest point of the rim (a little dome is allowed when upright)
+    const poly=ppWorld(PP.ang),n=PP_GLASS.prof.length,lip=Math.min(poly[n-1][1],poly[n][1]),cap=sgArea(sgClip(poly,lip))+(PP.ang<.05?PP_DOME*ppTopW:0);
+    let over=ppTotal()-cap;if(over>0){PP.spilled+=over;for(const key of ['F','Cf','Cd','D']){const x=Math.min(PP[key],over);PP[key]-=x;over-=x;if(over<=0)break}}
+    if(PP.state==='serving'&&PP.t-PP.serveT>1.6)ppGrade()}
+  ppDraw();PP.raf=requestAnimationFrame(ppStep)}
+function ppServe(){if(PP.state!=='pouring'&&PP.state!=='ready')return;if(!PP.segs.length&&!PP.cur)return;PP.hold=false;
+  if(PP.cur){PP.cur.t1=PP.t;PP.cur.fill=ppLevelUp(ppTotal())/PP_GLASS.H;PP.segs.push(PP.cur);PP.cur=null}
+  PP.time=PP.t;PP.state='serving';PP.target=0;PP.serveT=PP.t;ppPanel()}
+const ppClamp=x=>Math.max(0,Math.min(1,x));
+function ppGrade(){const segs=PP.segs;let gi=-1,gl=0;for(let i=0;i+1<segs.length;i++){const g=segs[i+1].t0-segs[i].t1;if(g>gl){gl=g;gi=i}}
+  const rested=gl>=10,first=rested?segs.slice(0,gi+1):segs,top=rested?segs.slice(gi+1):[],sum=(a,k)=>a.reduce((x,s)=>x+s[k],0);
+  const f45=sum(first,'v45')/Math.max(1,sum(first,'v45')+sum(first,'v90')),t90=top.length?sum(top,'v90')/Math.max(1,sum(top,'v45')+sum(top,'v90')):0;
+  const gap=rested?PP.gaps.find(g=>Math.abs(g.t0-segs[gi].t1)<.01):null,up=gap?ppClamp(gap.up/Math.max(1,gap.t1-gap.t0)):0;
+  const angle=Math.round(7*ppClamp(f45/.5)+4*t90+4*up);
+  const fill=rested?segs[gi].fill:null,level=rested?Math.round(20*ppClamp(1-(Math.abs(fill-.75)-.05)/.25)):0;
+  const cloud=rested?segs[gi+1].cloud:1,settle=rested?Math.round(25*ppClamp(1-(cloud-.03)/.3)):0;
+  const hD=ppLevelUp(PP.D),hT=ppLevelUp(ppTotal()),headMM=(hT-hD)*PP_MM,rimMM=(hT-PP_GLASS.H)*PP_MM,spilt=PP.spilled>ppCapUp*.01;
+  const head=Math.round(12*ppClamp(1-(Math.abs(headMM-18)-2)/10)+(spilt?0:8*ppClamp(1-(-rimMM-1)/8)));
+  const time=Math.round(20*ppClamp(1-(Math.abs(PP.time-PP_PERFECT)-5)/60));
+  const score=angle+level+settle+head+time,grade=score>=97?'A+':score>=90?'A':score>=80?'B':score>=70?'C':score>=60?'D':'F';
+  PP.res={score,grade,time:+PP.time.toFixed(1),parts:{angle,level,settle,head,time},fill:fill==null?null:Math.round(fill*100),cloud:Math.round(cloud*100),rested,headMM:+headMM.toFixed(1),rimMM:+rimMM.toFixed(1),spilt,f45:Math.round(f45*100),t90:Math.round(t90*100),up:Math.round(up*100)};
+  PP.state='done';ppPanel();ppSave()}
+// Mark today's pour as used the moment the tap opens, so a reload can't buy a second go.
+async function ppStarted(){const m=myMember();if(!m||!db)return;const day=ppToday(),cur=ppMine()||{};if(cur.days?.[day])return;
+  const pour={...cur,days:{...(cur.days||{}),[day]:{started:true,at:new Date().toISOString()}}};S.splitg={...(S.splitg||{}),[m.id]:{...(S.splitg?.[m.id]||{}),pour}};
+  try{await db.doc('splitg/'+m.id).set({pour},{merge:true})}catch(_){}}
+async function ppSave(){const m=myMember();if(!m||!db)return;const day=ppToday(),cur=ppMine()||{},r=PP.res,rec={score:r.score,grade:r.grade,time:r.time,parts:r.parts,at:new Date().toISOString()};
+  const days={...(cur.days||{}),[day]:rec},isBest=!cur.best||r.score>cur.best.score,pour={...cur,days,best:isBest?{...rec,day}:cur.best,pours:(cur.pours||0)+1};
+  S.splitg={...(S.splitg||{}),[m.id]:{...(S.splitg?.[m.id]||{}),pour}};
+  try{await db.doc('splitg/'+m.id).set({pour},{merge:true});if(isBest&&cur.best)toast(`New personal best pour: ${r.score}`);render()}catch(err){toast('Pour not saved. Check the database rules.')}}
+let PP_TAP=null;
+// Carnival season: Twelfth Night (Jan 6) through Mardi Gras Day (47 days before Easter).
+function isCarnival(d=new Date()){const y=d.getFullYear();
+  // Anonymous Gregorian algorithm for Easter
+  const A=y%19,B=Math.floor(y/100),C=y%100,D=Math.floor(B/4),E=B%4,F=Math.floor((B+8)/25),G=Math.floor((B-F+1)/3),H=(19*A+B-D-G+15)%30,I=Math.floor(C/4),K=C%4,L=(32+2*E+2*I-H-K)%7,M=Math.floor((A+11*H+22*L)/451),mo=Math.floor((H+L-7*M+114)/31),da=((H+L-7*M+114)%31)+1;
+  const fat=new Date(y,mo-1,da-47),day=new Date(y,d.getMonth(),d.getDate());return day>=new Date(y,0,6)&&day<=fat}
+// The tap dresses up for the season: holly in December, beads for Carnival, plain the rest of the year.
+function ppImgs(){if(!PP_IMG){const mk=src=>{const i=new Image();i.src=src;return i};PP_IMG={glass:mk('pint-glass.webp'),stream:mk('stout-stream.webp')}}return PP_IMG}
+let PP_IMG=null;
+function ppTap(){const th=isDecember()?'xmas-':isCarnival()?'mg-':'';if(!PP_TAP||PP_TAP.th!==th){const mk=src=>{const i=new Image();i.src=src;return i};PP_TAP={th,closed:mk(`tap-${th}closed.webp`),open:mk(`tap-${th}open.webp`)}}return PP_TAP}
+// Scene: the tap stands on the bar at the bottom of a 480x600 canvas; the glass is drawn at 0.8 scale under the nozzle.
+const PP_TAPX=60,PP_TAPK=597/1246,PP_NX=PP_TAPX+411*PP_TAPK,PP_NY=3+751*PP_TAPK,PP_G=.76;
+function ppDraw(){const cv=PP.cv;if(!cv)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth||480,Hc=W*1.25;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hc*dpr)}
+  const c=cv.getContext('2d'),s=W/480;c.setTransform(dpr*s,0,0,dpr*s,0,0);c.clearRect(0,0,480,600);sgDrawPub(c,600);
+  const pouring=PP.hold&&(PP.state==='pouring');
+  // Your tap pictures: handle up when closed, pulled forward while pouring
+  {const T=ppTap(),im=pouring?T.open:T.closed;if(im.complete&&im.naturalWidth)c.drawImage(im,PP_TAPX,3,560*597/960,597)}
+  const MX=PP_NX,MY=PP_NY+12,G=PP_G;c.save();c.translate(MX,MY);c.scale(G,G);
+  const sx=([x,y])=>[x,-y],poly=ppWorld(PP.ang),path=p=>{c.beginPath();p.forEach((q,i)=>{const [x,y]=sx(q);i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()};
+  const loc=(x,y)=>sgRot([[x,y-PP_GLASS.H]],PP.ang)[0];
+  const IM=ppImgs(),gImg=IM.glass.complete&&IM.glass.naturalWidth?IM.glass:null,sImg=IM.stream.complete&&IM.stream.naturalWidth?IM.stream:null;
+  // Base of the glass (only if the glass picture hasn't loaded)
+  if(!gImg){c.fillStyle='rgba(240,230,207,.10)';c.strokeStyle='rgba(240,230,207,.45)';c.lineWidth=2;const b0=PP_GLASS.prof[0][1];path([[-b0-3,-12],[b0+3,-12],[b0+1,0],[-b0-1,0]].map(([x,y])=>loc(x,y)));c.fill();c.stroke()}
+  // Stout layers: settled stout at the bottom, the surge above it, head on top
+  const T=ppTotal(),lv=v=>sgLevelAt(poly,v),hD=lv(PP.D),hC=lv(PP.D+PP.Cd+PP.Cf),hT=lv(T),cloudV=PP.Cd+PP.Cf;
+  const up=PP.ang<.05,domeH=up&&T>ppCapUp?(T-ppCapUp)/ppTopW:0;
+  if(T>1){const all=sgClip(poly,hT+1e-6);
+    if(PP.D>1){path(sgClip(poly,hD));const g=c.createLinearGradient(0,-Math.min(...poly.map(q=>q[1])),0,-hD);g.addColorStop(0,'#0e0805');g.addColorStop(1,'#24120a');c.fillStyle=g;c.fill()}
+    if(cloudV>1){const reg=sgClip(sgClip(poly,hC),hD,false);if(reg.length>2){path(reg);const g=c.createLinearGradient(0,-hD,0,-hC);g.addColorStop(0,'#3a2214');g.addColorStop(.35,'#7a4f30');g.addColorStop(1,'#b48a62');c.fillStyle=g;c.fill();
+      // Cascading bubbles drift down through the surge
+      c.save();path(reg);c.clip();c.fillStyle='rgba(240,225,195,.55)';const span=Math.max(10,hC-hD),xs=Math.max(...poly.map(q=>q[0])),xn=Math.min(...poly.map(q=>q[0]));
+      for(let i=0;i<90;i++){const x=xn+((i*73.13)%1)*(xs-xn)+(((i*0.618)%1)*(xs-xn)),yy=hC-(((i*0.37+PP.t*(.18+(i%5)*.03))%1))*span;c.beginPath();c.arc(((x-xn)%(xs-xn))+xn,-yy,1.2+(i%3)*.6,0,7);c.fill()}c.restore()}}
+    const fh=sgClip(all,hC,false);if(fh.length>2){path(fh);c.fillStyle='#eadcbc';c.fill()}
+    if(domeH>0){const [lx,ly]=sx(poly[PP_GLASS.prof.length-1]),[rx]=sx(poly[PP_GLASS.prof.length]);c.fillStyle='#eadcbc';c.beginPath();c.moveTo(lx,ly);c.quadraticCurveTo((lx+rx)/2,ly-domeH*2,rx,ly);c.closePath();c.fill()}}
+  // Stream from the nozzle into the glass
+  if(pouring){let wallY=-1e9;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[0]<=0)!==(b[0]<=0)){const y=a[1]+(0-a[0])/(b[0]-a[0])*(b[1]-a[1]);if(y<-3&&y>wallY)wallY=y}}
+    const end=Math.max(wallY,T>1?hT:-1e9),top=-12/G,len=-end-top;
+    if(sImg&&len>0){// Your stream picture, scrolling down so it looks like it's flowing
+      const k=.53,sw=sImg.naturalWidth,sh=sImg.naturalHeight,win=Math.min(sh-40,len/k),range=sh-win,ph=(PP.t*380)%Math.max(1,range),off=range-ph,fade=Math.min(1,ph/60);
+      const one=(o,al)=>{if(al<=0)return;c.globalAlpha=al;c.drawImage(sImg,0,o,sw,win,-29.5*k,top,sw*k,len)};one(off,fade);if(fade<1)one(Math.max(0,off-range),1-fade);c.globalAlpha=1}
+    else{const g=c.createLinearGradient(0,top,0,-end);g.addColorStop(0,'#4a2a18');g.addColorStop(1,'#a37a55');c.fillStyle=g;c.fillRect(-5,top,10,len)}}
+  // The glass: your picture laid over the stout (reflections and the harp stay on top), or a drawn outline as a fallback
+  if(gImg){c.save();c.rotate(-PP.ang);c.translate(0,PP_GLASS.H);const u=.5038;c.scale(u,u);c.drawImage(gImg,-154.16,-550.89);c.restore()}
+  else{path(poly);c.strokeStyle='rgba(240,230,207,.6)';c.lineWidth=3;c.stroke();c.fillStyle='rgba(240,230,207,.04)';c.fill()}
+  c.restore();
+  // Grade on the canvas once it's served
+  if(PP.state==='done'&&PP.res){c.textAlign='center';c.fillStyle=PP.res.score>=90?'#86c493':'#f0e6cf';c.font='900 64px "Big Shoulders Display", Impact, sans-serif';c.fillText(PP.res.grade,110,120);c.font='700 20px "Barlow", sans-serif';c.fillText(`${PP.res.score} / 100`,110,148)}}
+function ppPanel(){const p=PP.el?.querySelector('.pp-panel');if(!p)return;const day=ppToday(),mine=ppMine(),todays=mine?.days?.[day],m=myMember();
+  const usedUp=m&&todays&&PP.state==='ready'&&PP.t0==null;
+  if(usedUp){p.innerHTML=todays.score!=null?`<div class="cardhead"><h3>Today’s pour: ${esc(todays.grade)} (${todays.score})</h3><span class="num">${todays.time}s</span></div><p class="small muted">One pour a day. Come back tomorrow for another go.</p>`
+    :`<div class="cardhead"><h3>Today’s pour wasn’t served</h3></div><p class="small muted">The tap opened but the pint never got served, so there’s no score today. One pour a day; come back tomorrow.</p>`;PP.el.querySelector('.pp-cv').style.opacity=.55;return}
+  PP.el.querySelector('.pp-cv').style.opacity=1;
+  if(PP.state==='done'){const r=PP.res,P=r.parts;
+    const lines=[[`Angle`,P.angle,15,`${r.f45}% of the first pour at 45°${r.rested?`, rested upright ${r.up}% of the time`:''}${r.rested?`, topped off ${r.t90}% upright`:''}`],
+      [`First pour`,P.level,20,r.rested?`stopped at ${r.fill}% full (aim for about 75%)`:'no rest between pours, so there was no first pour to judge'],
+      [`Settle`,P.settle,25,r.rested?(r.cloud<=3?`topped off once it had settled`:`topped off with ${r.cloud}% still surging`):'it never sat to settle'],
+      [`Head`,P.head,20,`${r.headMM} mm of head${r.spilt?', and it overflowed':r.rimMM>=0?`, domed ${r.rimMM} mm over the rim`:`, ${Math.abs(r.rimMM)} mm short of the rim`} (aim for about 18 mm, just proud of the rim)`],
+      [`Time`,P.time,20,`${r.time}s (perfect is ${PP_PERFECT}s)`]];
+    p.innerHTML=`<div class="cardhead"><h3>Grade: ${esc(r.grade)}</h3><span class="num">${r.score} / 100</span></div>
+     <div class="pp-break">${lines.map(([a,b,c,d])=>`<div><div><strong>${a}</strong><div class="small muted">${esc(d)}</div></div><span class="num">${b}/${c}</span></div>`).join('')}</div>
+     <p class="small muted">${m?'Saved. One pour a day, so come back tomorrow.':isPlayer()?'Tap “This is me” on the League tab to get on the leaderboard.':'Sign in on the League tab to get on the leaderboard.'}</p>
+     ${m?'':`<div class="sg-btns"><button class="btn" data-pp="again">Pour another</button></div>`}`;return}
+  const poured=PP.segs.length||PP.cur;
+  p.innerHTML=`<div class="pp-ctl"><div class="chips"><button class="chip" data-pp="45" aria-pressed="${PP.target===45}">Tilt 45°</button><button class="chip" data-pp="90" aria-pressed="${PP.target===0}">Upright 90°</button></div>
+    <button class="btn sg-hold" data-pp="hold" ${PP.state==='serving'?'disabled':''}>Hold to pour</button>
+    <button class="btn ghost" data-pp="serve" ${poured&&PP.state!=='serving'?'':'disabled'}>Serve it</button></div>
+    ${m||!isPlayer()?'':''}`;
+  const hb=p.querySelector('[data-pp="hold"]');if(hb)ppHoldOn(hb)}
+function ppHoldOn(el){const on=e=>{e.preventDefault();if(PP.state==='ready'||PP.state==='pouring')PP.hold=true},off=()=>{PP.hold=false};
+  el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off));el.addEventListener('contextmenu',e=>e.preventDefault())}
+function ppEl(){if(PP.el)return PP.el;const d=document.createElement('section');d.className='panel sg';
+  d.innerHTML=`<canvas class="sg-cv pp-cv" aria-label="Pint glass under the tap. Hold to pour."></canvas><div class="pp-panel"></div>`;PP.el=d;PP.cv=d.querySelector('canvas');
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;e.stopPropagation();const k=b.dataset.pp;
+    if(k==='45'||k==='90'){if(PP.state==='ready'||PP.state==='pouring'){PP.target=k==='45'?45:0;d.querySelectorAll('[data-pp="45"],[data-pp="90"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pp===k)))}}
+    if(k==='serve')ppServe();if(k==='again'){ppReset();ppPanel()}});
+  return d}
+function mountPour(){ppTap();ppImgs();const m=$('#gameMount');if(!m)return;m.replaceWith(ppEl());ppPanel();if(!PP.raf){PP.last=0;PP.raf=requestAnimationFrame(ppStep)}}
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='splitg'&&mgGame==='pour'&&!e.target.closest?.('input,textarea,select,button')){e.preventDefault();if(PP.state==='ready'||PP.state==='pouring'){if(!(myMember()&&ppMine()?.days?.[ppToday()]&&PP.t0==null))PP.hold=true}}});
+document.addEventListener('keyup',e=>{if(e.code==='Space')PP.hold=false});
+function viewPour(){const day=ppToday(),rows=Object.entries(S.splitg||{}).map(([id,v])=>({m:S.members.find(x=>x.id===id),p:v.pour})).filter(r=>r.m&&r.p&&(r.p.best||r.p.days?.[day]?.score!=null));
+  rows.sort((a,b)=>(b.p.days?.[day]?.score??-1)-(a.p.days?.[day]?.score??-1)||(b.p.best?.score||0)-(a.p.best?.score||0));
+    return signInNote('save your pours')+`<section class="panel"><h3>The Perfect Pour</h3>
+   <p class="small">The perfect pint of Guinness takes <strong>119.5 seconds</strong>. There’s no timer, so you’ll have to feel it out.</p>
+   <ol class="small pp-steps"><li><strong>Tilt the glass to 45°</strong> and hold to pour. Fill it about <strong>¾ full</strong>. Stop and add a bit more if you need to; that’s fine.</li>
+   <li><strong>Stand it upright at 90°</strong> and let it rest until the surge settles and it’s dark all the way up.</li>
+   <li><strong>Top it off upright</strong> until the head sits just proud of the rim.</li><li>Hit <strong>Serve it</strong>.</li></ol>
+   <p class="small muted">Graded out of 100 on angle, the first pour, the settle, the head and your total time. One pour a day.</p></section>
+   <div id="gameMount"></div>
+   <section class="panel"><div class="cardhead"><h2>Leaderboard</h2><span class="small muted">Today’s pours, plus everyone’s best</span></div>
+   ${rows.length?`<div class="scroll"><table><tr><th class="l">#</th><th class="l">Name</th><th>Today</th><th>Best</th><th>Pours</th></tr>${rows.map((r,i)=>{const t=r.p.days?.[day];return `<tr><td class="num l">${i+1}</td><td class="l">${whoHtml(r.m.id)}</td><td class="num total">${t?.score!=null?`${t.score} <span class="small muted">${esc(t.grade)}</span>`:'–'}</td><td class="num">${r.p.best?`${r.p.best.score} <span class="small muted">${esc(r.p.best.grade)}</span>`:'–'}</td><td class="num">${r.p.pours||0}</td></tr>`}).join('')}</table></div>`:'<p class="small muted">No pours yet. Be the first.</p>'}</section>`}
+function viewMini(){return `<div class="chips mg-switch"><button class="chip" data-mg="sg" aria-pressed="${mgGame==='sg'}">Split the G</button><button class="chip" data-mg="pour" aria-pressed="${mgGame==='pour'}">The Perfect Pour</button></div>`+(mgGame==='pour'?viewPour():viewSplitG())}
 
 /* ================= Commissioner pranks (just for fun) =================
    The commissioner arms a prank for one player on the League tab. It runs once for that player, signed in as themselves,
