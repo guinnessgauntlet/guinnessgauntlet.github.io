@@ -30,8 +30,8 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .in{max-width:840px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.xmas-lights{display:flex;justify-content:space-around;overflow:hidden;height:46px;position:relative;padding:0 4px;background:var(--cream)}
-.xmas-lights::before{content:'';position:absolute;left:-2%;right:-2%;top:-6px;height:26px;border-bottom:2.5px solid #1f3d1f;border-radius:0 0 50% 50%/0 0 100% 100%}
+.xmas-lights{display:flex;justify-content:space-around;height:46px;position:relative;padding:0 4px;background:var(--cream)}
+.xmas-lights::before{content:'';position:absolute;left:0;right:0;top:-6px;height:26px;border-bottom:2.5px solid #1f3d1f;border-radius:0 0 50% 50%/0 0 100% 100%}
 .xmas-lights i{position:relative;top:19px;width:10px;height:17px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:#555;filter:brightness(.45);animation:bulbOn .25s ease-out forwards,twinkle 2.2s ease-in-out infinite}
 .xmas-lights i::before{content:'';position:absolute;left:2px;top:-5px;width:6px;height:6px;background:#2b2b2b;border-radius:1px 1px 0 0}
 .xmas-lights i::after{content:'';position:absolute;left:2px;top:3px;width:3px;height:6px;border-radius:50%;background:rgba(255,255,255,.75)}
