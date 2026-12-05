@@ -1260,6 +1260,7 @@ $('#view').addEventListener('click',async e=>{
   const t=e.target.closest('button,tr[data-open],[data-statfocus]');if(!t)return;const ds=t.dataset;
   if(ds.statfocus){statFocus=statFocus===ds.statfocus?null:ds.statfocus;render();return}
   if(ds.go){tab=ds.go;render();return}
+  if(ds.mg){mgGame=ds.mg==='pour'?'pour':'sg';try{localStorage.setItem('gg-mg',mgGame)}catch(_){}render();return}
   if(ds.season){switchSeason(+ds.season);return}
   if(ds.gsort){gamesByTime=ds.gsort==='time';try{localStorage.setItem('gg-gamesort',ds.gsort)}catch(_){}render();return}
   if(ds.schedhide){schedHidden=!schedHidden;try{localStorage.setItem('gg-sched-hide',schedHidden?'1':'0')}catch(_){}render();return}
@@ -1292,7 +1293,6 @@ $('#view').addEventListener('click',async e=>{
   if(ds.claim){const m=S.members.find(x=>x.id===ds.claim);m.uid=me;m.google=true;render();try{await db.doc('members/'+m.id).set((({id,...r})=>r)(m))}catch(err){fail(err)}return}
   if(ds.unclaim){const m=S.members.find(x=>x.id===ds.unclaim);delete m.uid;delete m.google;render();try{await db.doc('members/'+m.id).set((({id,...r})=>r)(m))}catch(err){fail(err)}return}
   if(ds.del){confirmKey='del:'+ds.del;render();return}
-  if(ds.mg){mgGame=ds.mg==='pour'?'pour':'sg';try{localStorage.setItem('gg-mg',mgGame)}catch(_){}render();return}
   if(ds.repick){const [id,dv]=ds.repick.split(':'),m=S.members.find(x=>x.id===id);if(!m)return;
     m.repicks={...(m.repicks||{}),[viewSeason]:Math.max(0,repicksOf(m)+Number(dv))};render();const {id:_,...rest}=m;try{await db.doc('members/'+id).set(rest)}catch(err){fail(err)}return}
   if(ds.evdraft){confirmKey='ev:'+ds.evdraft;evOrder=evOrderFor('reverse');render();return}
