@@ -65,6 +65,21 @@ body.melt .panel::before,body.melt .clock::before{animation:melt 25s ease-in for
 .bz-sign{position:relative;width:min(340px,82vw)}.bz-sign img{width:100%;display:block}
 .bz-sign span{position:absolute;left:25%;right:25%;top:57.5%;height:14%;display:grid;place-items:center;text-align:center;font:900 clamp(11px,3.4vw,14px)/1.1 Georgia,serif;color:#4a2408}
 .bz-close{display:block;margin:12px auto 0}
+.avy{position:fixed;inset:0;z-index:120;touch-action:none;overflow:hidden}
+.avy canvas{position:absolute;inset:0;width:100%;height:100%}
+.avy-zam{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+body.avy-shake>header,body.avy-shake>nav,body.avy-shake>main{animation:avyshake .12s linear infinite}
+@keyframes avyshake{0%,100%{transform:translate(0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,-2px)}}
+.prank-box img.receipt{display:block;width:100%;height:auto;margin:8px 0;border-radius:10px}
+.rematch{color:var(--cream);margin-bottom:12px}
+.ticker{overflow:hidden;white-space:nowrap;background:#0b3d91;color:#fff;border-radius:8px;margin:0 0 12px;font:700 14px/34px -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 30s linear infinite}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.predict h3{margin-bottom:6px}.predict .row{justify-content:space-between;gap:10px;align-items:baseline}.predict .x{color:#e5534b;font-weight:700}
+.goalflash{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:130;pointer-events:none;background:#c8102e;color:#fff;border-radius:12px;padding:12px 18px;text-align:center;box-shadow:0 0 0 4px #fff,0 10px 40px rgba(0,0,0,.5);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;animation:gflash .35s ease-in-out 6 alternate,gin .2s ease-out;width:min(360px,90vw)}
+.goalflash b{display:block;font:900 26px/1.1 Impact,"Big Shoulders Display",sans-serif;letter-spacing:.04em}
+.goalflash.out{opacity:0;transition:opacity .4s}
+@keyframes gflash{from{background:#c8102e}to{background:#0b3d91}}@keyframes gin{from{transform:translate(-50%,-30px)}to{transform:translate(-50%,0)}}.rematch strong{color:#7fb0ff;font-size:20px}
 .snowbtn{margin-top:6px;font-size:12px;padding:3px 10px}
 .head{background:var(--cream);color:var(--ink);padding-top:env(safe-area-inset-top,0px)}
 .head .in{padding-block:22px 18px;display:flex;flex-direction:column;gap:4px;position:relative}
@@ -466,10 +481,10 @@ function applySeason(){const k=viewSeason;
 }
 function teamOf(m,k=viewSeason){if(!m)return '';const tb=m.teamBy||{};if(tb[k])return tb[k];
   for(let j=k-1;j>=1;j--)if(tb[j])return tb[j];return m.team||''}
-const mname=id=>S.members.find(m=>m.id===id)?.name||'Someone';
+const mname=id=>nickname(S.members.find(m=>m.id===id))||'Someone';
 // Team name with the person's name beneath it (or just the person if no team name yet)
 const whoHtml=(id,small=true)=>{const m=S.members.find(x=>x.id===id);if(!m)return 'Someone';
-  const t=teamOf(m);return t?`<span class="tname">${esc(t)}</span>${small?`<span class="pname">${esc(m.name)}</span>`:''}`:esc(m.name)};
+  const t=teamOf(m);return t?`<span class="tname">${esc(t)}</span>${small?`<span class="pname">${esc(nickname(m))}</span>`:''}`:esc(nickname(m))};
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2800)}
 const B=k=>{const v=Number(S.cfg.bonus?.[k]);const n=Number.isFinite(v)?v:DEF_BONUS[k];return k==='spoon'?Math.abs(n):n};
 const isDone=id=>S.cfg.done?.[id]??!!S.meta[id]?.done;
@@ -604,8 +619,9 @@ function render(){
   const others=liveSeasons().filter(k=>k!==viewSeason);
   const banner=others.length?`<div class="notice" style="color:var(--cream)">${others.map(k=>k<viewSeason?`Season ${k} is still finishing (it ends around ${fmtDay(seasonEnd(k))}). <button class="btn ghost small" data-season="${k}">View season ${k}</button>`:`Season ${k} has started. <button class="btn ghost small" data-season="${k}">View season ${k}</button>`).join(' ')}</div>`:'';
   document.querySelectorAll('.ctip').forEach(x=>x.remove());
-  $('#view').innerHTML=(tab==='games'||tab==='splitg'?'':banner)+({standings:viewStandings,games:viewGames,draft:viewDraft,scores:viewScores,stats:viewStats,splitg:viewMini,league:viewLeague}[tab])();
+  $('#view').innerHTML=tickerHtml()+(tab==='games'||tab==='splitg'?'':banner)+(tab==='standings'?predictHtml():'')+({standings:viewStandings,games:viewGames,draft:viewDraft,scores:viewScores,stats:viewStats,splitg:viewMini,league:viewLeague}[tab])();
   if(tab==='splitg'){if(mgGame==='pour')mountPour();else mountSplitG()}
+  if(tab==='stats'){const er=prankDue('statsroast');if(er){prankShown[er.at]=1;setTimeout(()=>runPrank('statsroast',{entry:er}),500)}}
   tick();
   setTimeout(saveSnapshots,0);
   snowKick();
@@ -713,7 +729,7 @@ function schedPanel(def){const {ms:all,tm}=schedTally(def.id);if(!all.length)ret
      return `<div class="game${ours?' ours':''}"><div class="gstatus">${esc(m.type||'Match')}${m.win?` · ${esc(m.win==='A'?nA:nB)} wins`:' · to play'}</div>${side(m.A,m.win==='A',m.a)}${side(m.B,m.win==='B',m.b)}${ours&&!m.win?`<div class="gstake">Up for grabs: <strong>${P}</strong> to each drafted winner</div>`:''}</div>`}).join('')}</div>`).join('')}</section>`}
 function snowmanCard(){return `<section class="clock snowman-card"><img src="snowman-pint.png" alt=""><div><div class="who">No games with our teams today.</div><div class="meta">Have a pint instead. Cheers from the snowman.</div></div></section>`}
 function viewGames(){const pan=SPORTS.concat(eventList()).filter(d=>d.perWin&&S.cfg.sched?.[d.id]&&(evOn(d.id)||S.picks.some(p=>p.sport===d.id))).map(schedPanel).join('');
-  const inner=viewGamesInner(),i=inner.indexOf('</section>'),empty=isDecember()&&onlyOurs&&!/class="game[\s"]/.test(inner)&&!/Loading…/.test(inner)?snowmanCard():'';const foot=isDecember()&&!empty&&/class="game[\s"]/.test(inner)?'<div class="snowman-foot"><img src="snowman-pint.png" alt=""></div>':'';return (i<0?pan+empty+inner:inner.slice(0,i+10)+pan+empty+inner.slice(i+10))+foot}
+  const inner=viewGamesInner(),i=inner.indexOf('</section>'),empty=isDecember()&&onlyOurs&&!/class="game[\s"]/.test(inner)&&!/Loading…/.test(inner)?snowmanCard():'';const foot=isDecember()&&!empty&&/class="game[\s"]/.test(inner)?'<div class="snowman-foot"><img src="snowman-pint.png" alt=""></div>':'';return rematchBanner()+(i<0?pan+empty+inner:inner.slice(0,i+10)+pan+empty+inner.slice(i+10))+foot}
 function viewGamesInner(){
   const day=new Date();day.setDate(day.getDate()+gamesDay);const key=ymdLocal(day);
   if(!Object.values(G).some(g=>g.key===key)){loadGames()}
@@ -1329,7 +1345,7 @@ $('#view').addEventListener('click',async e=>{
     return}
   if(ds.act==='shuffle'){const o=draftOrder();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return setDraft({...D(),status:'setup',order:o})}
   if(ds.act==='start'){confirmKey='start';render();return}
-  if(ds.prankpreview){const t=ds.prankpreview;if(t==='gulls'){tab='splitg';render();setTimeout(()=>sgGulls(null),300)}else runPrank(t,{target:$('#prankTarget')?.value});return}
+  if(ds.prankpreview){const t=ds.prankpreview;if(t==='blueglass'){tab='splitg';mgGame='sg';render();setTimeout(()=>{SG.forceBlue=true;sgStart(0)},300);return}if(t==='takeover'){SG.forceTakeover=true;tab='splitg';mgGame='sg';render();setTimeout(()=>sgStart(0),300);setTimeout(()=>{SG.forceTakeover=false},20000);return}if(t==='gulls'){tab='splitg';mgGame='sg';render();setTimeout(()=>sgGulls(null),300)}else runPrank(t,{target:$('#prankTarget')?.value});return}
   if(ds.prankoff){const d=S.metaAll?.prank||{},list=prankList();list[ds.prankoff]={...list[ds.prankoff],armed:false};const doc={list};S.metaAll={...S.metaAll,prank:doc};render();try{await db.doc('meta/prank').set(doc);toast('Disarmed.')}catch(err){fail(err)}return}
   if(ds.act==='prankArm'){const type=$('#prankType').value,target=$('#prankTarget').value,list=prankList();
     list[type+':'+target]={type,target,armed:true,at:new Date().toISOString()};const doc={list};S.metaAll={...S.metaAll,prank:doc};render();
@@ -1445,7 +1461,7 @@ function sgXm(){if(!SG_XM){const mk=src=>{const i=new Image();i.src=src;return i
 function sgDrawPub(c,H=504){if(!isDecember())return;if(!SG_PUB){const mk=src=>{const i=new Image();i.src=src;return i};SG_PUB={bg:mk('pub.jpg')}}
   const {bg}=SG_PUB;if(bg.complete&&bg.naturalWidth){const h=H,w=h*bg.naturalWidth/bg.naturalHeight;c.drawImage(bg,-(w-480)*.97,0,w,h)}
   c.fillStyle='rgba(14,9,6,.38)';c.fillRect(0,0,480,H)}
-function sgStart(lvl){const L=sgLevel(lvl);if(lvl>0&&isDecember()&&SG.state!=='gulls')SG.elf={t:0};else SG.elf=null;SG.lvl=lvl;SG.ang=0;SG.vel=0;SG.hold=false;SG.state='ready';SG.res=null;SG.settle=0;SG.ox=0;SG.oy=0;SG.gull=null;
+function sgStart(lvl){const L=sgLevel(lvl);SG.blue=null;if(SG.forceBlue){SG.blue={preview:1};SG.forceBlue=false}else if(SG.state!=='gulls'){const eb=prankDue('blueglass');if(eb){prankShown[eb.at]=1;SG.blue=eb}}if(lvl>0&&isDecember()&&SG.state!=='gulls')SG.elf={t:0};else SG.elf=null;SG.lvl=lvl;SG.ang=0;SG.vel=0;SG.hold=false;SG.state='ready';SG.res=null;SG.settle=0;SG.ox=0;SG.oy=0;SG.gull=null;
   SG.V0=sgArea(sgClip(sgPoly(L),L.H-7));SG.V=SG.V0;sgPanel();sgDraw()}
 // In December, glass 2 becomes a gingerbread stout.
 const SG_GINGER={name:'Gingerbread Nonic',note:'December special. Same nonic, spiced stout.',ginger:1};
@@ -1453,7 +1469,7 @@ function sgLevel(i){const L=SG_LEVELS[i];return i===1&&isDecember()?{...L,...SG_
 const sgFoam=(top,bottom)=>Math.min(12,(top-bottom)*.35);
 function sgScore(){const L=sgLevel(SG.lvl),top=sgLevelAt(sgPoly(L),SG.V),lvlY=top-sgFoam(top,L.prof[0][0]),err=lvlY-L.g,mm=err/L.H*(L.mmH||150),tol=L.tol||1.5;
   const a=Math.abs(mm),pts=a<=tol?100:Math.max(0,Math.round(100-(a-tol)*5));
-  SG.res={mm,pts,split:a<=tol};SG.scores[SG.lvl]=pts;SG.state='scored';const nb=SG.lvl>=SG_BASE-1?sgNextBonus(SG.lvl):SG.lvl+1;
+  SG.res={mm,pts,split:a<=tol};if(SG.blue?.at)prankRecord(SG.blue,['drank it']);SG.scores[SG.lvl]=pts;SG.state='scored';const nb=SG.lvl>=SG_BASE-1?sgNextBonus(SG.lvl):SG.lvl+1;
   if(nb<0)sgFinish();else{sgPanel();if(SG.lvl>=SG_BASE-1)setTimeout(()=>sgUnlockSplash(nb),1400)}}
 async function sgFinish(){const total=SG.scores.reduce((a,b)=>a+(b||0),0),m=myMember();SG.state='done';sgPanel();
   if(!m||!db)return;const cur=S.splitg?.[m.id]||{},lv=SG_LEVELS.map((_,i)=>SG.scores[i]??(SG_LEVELS[i].bonus?null:0)),isBest=total>(cur.best||0);
@@ -1500,13 +1516,13 @@ function sgDraw(){const cv=SG.cv;if(!cv)return;const L=sgLevel(SG.lvl),dpr=windo
   if(L.handle){c.lineWidth=9;c.strokeStyle='rgba(240,230,207,.30)';c.beginPath();const pts=[[60,170],[100,165],[104,60],[60,50]].map(([x,y])=>sx(loc(x,y)));c.moveTo(...pts[0]);c.bezierCurveTo(...pts[1],...pts[2],...pts[3]);c.stroke();c.lineWidth=2}
   // Stout and head
   const h=sgLevelAt(poly,SG.V);const liq=sgClip(poly,h);
-  if(liq.length>2){path(liq);const lo=Math.min(...liq.map(q=>q[1]));const g=c.createLinearGradient(0,PY-lo,0,PY-h);g.addColorStop(0,L.ginger?'#3a1d0c':'#120a06');g.addColorStop(1,L.ginger?'#6b3a1a':'#2a140b');c.fillStyle=g;c.fill();
-    if(L.ginger){c.save();path(liq);c.clip();c.fillStyle='rgba(222,160,90,.55)';for(let k=0;k<26;k++){const [ax,ay]=sx(loc(((k*37)%100-50)/50*L.prof[0][1],L.prof[0][0]+((k*53)%100)/100*(h-lo)));c.beginPath();c.arc(ax,ay,1.4,0,7);c.fill()}c.restore()}
-    const head=sgClip(liq,h-sgFoam(h,lo),false);if(head.length>2){path(head);c.fillStyle='#eadcbc';c.fill()}}
+  if(liq.length>2){path(liq);const lo=Math.min(...liq.map(q=>q[1]));const g=c.createLinearGradient(0,PY-lo,0,PY-h);g.addColorStop(0,SG.blue?'#0a1f5c':L.ginger?'#3a1d0c':'#120a06');g.addColorStop(1,SG.blue?'#1d4fbf':L.ginger?'#6b3a1a':'#2a140b');c.fillStyle=g;c.fill();
+    if(L.ginger&&!SG.blue){c.save();path(liq);c.clip();c.fillStyle='rgba(222,160,90,.55)';for(let k=0;k<26;k++){const [ax,ay]=sx(loc(((k*37)%100-50)/50*L.prof[0][1],L.prof[0][0]+((k*53)%100)/100*(h-lo)));c.beginPath();c.arc(ax,ay,1.4,0,7);c.fill()}c.restore()}
+    const head=sgClip(liq,h-sgFoam(h,lo),false);if(head.length>2){path(head);c.fillStyle=SG.blue?'#dbe8ff':'#eadcbc';c.fill()}}
   // Glass wall and glare
   path(poly);c.strokeStyle='rgba(240,230,207,.6)';c.lineWidth=3;c.stroke();c.fillStyle='rgba(240,230,207,.04)';c.fill();
   // The G, centred on the target line
-  const [gx,gy]=sx(loc(0,L.g));c.save();c.translate(gx,gy);c.rotate(-th);if(L.ginger){const gr=c.createLinearGradient(-20,0,20,0);gr.addColorStop(0,'#e10600');gr.addColorStop(.5,'#e10600');gr.addColorStop(.5,'#00a83a');gr.addColorStop(1,'#00a83a');c.fillStyle=gr}else c.fillStyle='rgba(240,230,207,.82)';c.font=`900 ${L.gsize||44}px Georgia, "Times New Roman", serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('G',0,2);
+  const [gx,gy]=sx(loc(0,L.g));c.save();c.translate(gx,gy);c.rotate(-th);if(L.ginger){const gr=c.createLinearGradient(-20,0,20,0);gr.addColorStop(0,'#e10600');gr.addColorStop(.5,'#e10600');gr.addColorStop(.5,'#00a83a');gr.addColorStop(1,'#00a83a');c.fillStyle=gr}else c.fillStyle='rgba(240,230,207,.82)';const tk=takeoverOn();c.font=`900 ${Math.round((L.gsize||44)*(tk?.62:1))}px Georgia, "Times New Roman", serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(tk?'5–2':'G',0,2);
   c.strokeStyle='rgba(217,160,63,.55)';c.setLineDash([4,4]);c.lineWidth=1;const w=(()=>{let y=L.g,p=L.prof,i=p.findIndex(q=>q[0]>=y);if(i<=0)return p[0][1];const [y0,w0]=p[i-1],[y1,w1]=p[i];return w0+(w1-w0)*(y-y0)/(y1-y0)})();
   c.beginPath();c.moveTo(-w,0);c.lineTo(-24,0);c.moveTo(24,0);c.lineTo(w,0);c.stroke();c.restore();
   if(hideGlass)c.restore();
@@ -1528,7 +1544,7 @@ function sgDraw(){const cv=SG.cv;if(!cv)return;const L=sgLevel(SG.lvl),dpr=windo
   if((SG.state==='scored'||SG.state==='done')&&SG.res?.split&&isDecember()){const im=sgXm().thumbs;if(im.complete&&im.naturalWidth){c.save();c.setTransform(dpr*s,0,0,dpr*s,0,0);const w=110,h=w*im.naturalHeight/im.naturalWidth;c.drawImage(im,480-w-6,504-h-6,w,h);c.restore()}}
   // Result line after settling
   if(SG.state==='scored'||SG.state==='done'){const r=SG.res;if(r){c.setTransform(dpr*s,0,0,dpr*s,0,0);c.fillStyle=r.split?'#86c493':'#f0e6cf';c.font='900 30px "Big Shoulders Display", Impact, sans-serif';c.textAlign='center';
-    c.fillText(r.split?(isDecember()?'🎄 MERRY SPLITMAS!':'SPLIT THE G!'):`${Math.abs(r.mm).toFixed(1)} MM ${r.mm>0?'ABOVE':'BELOW'}`,330,60);c.font='700 20px "Barlow", sans-serif';c.fillText(`${r.pts} points`,330,88)}}}
+    c.fillText(r.split?(isDecember()?'🎄 MERRY SPLITMAS!':'SPLIT THE G!'):`${Math.abs(r.mm).toFixed(1)} MM ${r.mm>0?'ABOVE':'BELOW'}`,330,60);c.font='700 20px "Barlow", sans-serif';c.fillText(`${r.pts} points`,330,88);if(SG.blue){c.fillStyle='#9cc0ff';c.font='700 18px "Barlow", sans-serif';c.fillText('Even the Guinness is blue tonight.',330,118)}}}}
 function sgPanel(){const p=SG.el?.querySelector('.sg-panel');if(!p)return;const L=sgLevel(SG.lvl),total=SG.scores.reduce((a,b)=>a+(b||0),0),n=SG_BASE,unlocked=SG.lvl>=SG_BASE,nb=SG.state==='scored'&&SG.lvl>=SG_BASE-1?sgNextBonus(SG.lvl):-1;
   const btn=SG.state==='scored'?`<button class="btn" data-sg="next">${nb>=0?`Bonus glass: ${esc(SG_LEVELS[nb].name)}`:'Next glass'}</button>`:SG.state==='done'?`<button class="btn" data-sg="again">Play again</button>`:`<button class="btn sg-hold" data-sg="hold">Hold to drink</button>`;
   p.innerHTML=`<div class="cardhead"><h3>${L.bonus?'Bonus glass':`Glass ${SG.lvl+1} of ${n}`}: ${esc(L.name)}</h3><span class="num">Total ${total}</span></div>
@@ -1668,7 +1684,7 @@ function ppDraw(){const cv=PP.cv;if(!cv)return;const dpr=window.devicePixelRatio
   else{path(poly);c.strokeStyle='rgba(240,230,207,.6)';c.lineWidth=3;c.stroke();c.fillStyle='rgba(240,230,207,.04)';c.fill()}
   c.restore();
   // Grade on the canvas once it's served
-  if(PP.state==='done'&&PP.res){c.textAlign='center';c.fillStyle=PP.res.score>=90?'#86c493':'#f0e6cf';c.font='900 64px "Big Shoulders Display", Impact, sans-serif';c.fillText(PP.res.grade,110,120);c.font='700 20px "Barlow", sans-serif';c.fillText(`${PP.res.score} / 100`,110,148)}}
+  if(PP.state==='done'&&PP.res){c.textAlign='center';c.fillStyle=PP.res.score>=90?'#86c493':'#f0e6cf';c.font='900 64px "Big Shoulders Display", Impact, sans-serif';c.fillText(takeoverOn()?'5–2':PP.res.grade,110,120);c.font='700 20px "Barlow", sans-serif';c.fillText(`${PP.res.score} / 100`,110,148)}}
 function ppPanel(){const p=PP.el?.querySelector('.pp-panel');if(!p)return;const day=ppToday(),mine=ppMine(),todays=mine?.days?.[day],m=myMember();
   const usedUp=m&&todays&&PP.state==='ready'&&PP.t0==null;
   if(usedUp){p.innerHTML=todays.score!=null?`<div class="cardhead"><h3>Today’s pour: ${esc(todays.grade)} (${todays.score})</h3><span class="num">${todays.time}s</span></div><p class="small muted">One pour a day. Come back tomorrow for another go.</p>`
@@ -1680,7 +1696,7 @@ function ppPanel(){const p=PP.el?.querySelector('.pp-panel');if(!p)return;const 
       [`Settle`,P.settle,25,r.rested?(r.cloud<=3?`topped off once it had settled`:`topped off with ${r.cloud}% still surging`):'it never sat to settle'],
       [`Head`,P.head,20,`${r.headMM} mm of head${r.spilt?', and it overflowed':r.rimMM>=0?`, domed ${r.rimMM} mm over the rim`:`, ${Math.abs(r.rimMM)} mm short of the rim`} (aim for about 18 mm, just proud of the rim)`],
       [`Time`,P.time,20,`${r.time}s (perfect is ${PP_PERFECT}s)`]];
-    p.innerHTML=`<div class="cardhead"><h3>Grade: ${esc(r.grade)}</h3><span class="num">${r.score} / 100</span></div>
+    p.innerHTML=`<div class="cardhead"><h3>Grade: ${takeoverOn()?'5–2':esc(r.grade)}</h3><span class="num">${r.score} / 100</span></div>
      <div class="pp-break">${lines.map(([a,b,c,d])=>`<div><div><strong>${a}</strong><div class="small muted">${esc(d)}</div></div><span class="num">${b}/${c}</span></div>`).join('')}</div>
      <p class="small muted">${m?'Saved. One pour a day, so come back tomorrow.':isPlayer()?'Tap “This is me” on the League tab to get on the leaderboard.':'Sign in on the League tab to get on the leaderboard.'}</p>
      ${m?'':`<div class="sg-btns"><button class="btn" data-pp="again">Pour another</button></div>`}`;return}
@@ -1723,7 +1739,18 @@ const PRANK_TYPES={
   bama:{name:'Iron Bowl wellness check',when:'next time they open the site',about:'“Is you okay?” then the Auburn 30, Alabama 23 final, with a tiger chasing an elephant.'},
   cannon:{name:'Cannon identity check',when:'next time they open the site',about:'Confirms their first name is Cannon, then asks why they chose Everton when Arsenal’s crest has a cannon.'},
   blizzard:{name:'Blizzard',when:'next time they open the site',about:'Snow piles up until the screen is buried; they swipe to shovel it off, then a snowman says Merry Christmas.'},
-  gulls:{name:'Seagull heist',when:'Split the G, glass 2',about:'Seagulls swoop in and fly off with the pint. “Try again when Brighton wins again.”'}};
+  gulls:{name:'Seagull heist',when:'Split the G, glass 2',about:'Seagulls swoop in and fly off with the pint. “Try again when Brighton wins again.”'},
+  blues:{name:'Blues 5, Avs 2',when:'next time they open the site',about:'An avalanche buries the screen and a Zamboni clears it. Then a quiz (is 5 more than 2?), their own text as evidence, and did they hit the Channel or back out.'},
+  blueglass:{name:'Feeling Blue',when:'Split the G, their next glass',about:'The stout pours out Blues blue. “Even the Guinness is blue tonight.”'},
+  rematch:{name:'Rematch countdown',when:'Games tab until Dec 29',about:'A countdown only they see: days until the Avalanche lose to the Blues again.'},
+  goals:{name:'Goal replay',when:'their next 5 taps, over 2 days',about:'A flashing “BLUES GOAL” banner, one per Blues goal, in order, ending with the empty-netter.'},
+  predict:{name:'Prediction tracker',when:'Standings, everyone sees it, until Dec 29',about:'A public card: their prediction that the Blues would lose, marked wrong, with the 5–2 final.'},
+  ticker:{name:'Score ticker',when:'every tab, everyone sees it, until Dec 29',about:'A scrolling bar: Blues 5, Avalanche 2, the streak, the shots, the rematch.'},
+  nickname:{name:'New nickname',when:'everywhere, everyone sees it, for a week',about:'Their name shows as “Name (Blues 5, Avs 2)”.'},
+  statsroast:{name:'Shots roast',when:'next time they open Stats',about:'“The Avalanche took 44 shots. The Blues’ goalie stopped 42. Would you like to see your projection anyway?”'},
+  takeover:{name:'5–2 takeover',when:'mini-games, for a day',about:'The G on their Split the G glass reads 5–2, and their Perfect Pour grade is “5–2”.'}};
+// The Blues pranks: tonight's final and the rematch.
+const BLUES={us:5,them:2,date:'Tue, Dec 8',shots:[44,16],streak:8,goals:[['Jimmy Snuggerud','1st period','1–0'],['Colton Parayko','1st period','2–1'],['Otto Stenberg','2nd period · game-winner','3–2'],['Jimmy Snuggerud','2nd period · 8 seconds left','4–2'],['Brandon Carlo','3rd period · into an EMPTY NET','5–2']],rematchDay:'2026-12-29',rematchAt:Date.parse('2026-12-30T02:00:00Z')};
 let prankShown={};
 // meta/prank holds {list:{key:{type,target,armed,at}}}; the first version stored one Avalanche prank at the top level.
 function prankList(){const d=S.metaAll?.prank||{};const l={...(d.list||{})};if(d.target&&!d.list)l['avs:'+d.target]={type:'avs',target:d.target,armed:d.armed,at:d.at};return l}
@@ -1761,6 +1788,33 @@ function runPrank(type,opts={}){const e=opts.entry,force=!e,m=force?null:myMembe
       no:()=>o.box(`<div class="prank-title">⚠ Verification failed</div><p>Our records say otherwise. Please try again.</p><div class="prank-btns"><button data-p="ask">Try again</button></div>`),
       yes:()=>o.box(`<div class="prank-title">⚠ Follow-up required</div><p>Thank you, ${esc(nm)}. One more question:</p><div class="prank-q">Then why did you choose Everton, when Arsenal’s crest has a cannon on it?</div><div class="prank-btns"><button data-p="fire">Family reasons</button><button data-p="fire">I make bad decisions</button></div>`),
       fire:()=>o.box(`<div class="prank-title">✓ Answer recorded</div><img class="prank-gif wide" alt="" src="arsenal_vs_everton.gif"><p>A cannon has been fired in your honor.</p><p class="prank-small">Brought to you by the Commissioner. Up the Arsenal.</p><div class="prank-btns"><button data-p="done">Close</button></div>`)},'ask');return}
+  if(type==='blues'){const nm=firstName(m||S.members.find(x=>x.id===opts.target));
+    runAvalanche(()=>{const o=prankOverlay(false);
+      const score=`<div class="prank-score"><div><span>St. Louis Blues</span><strong>${BLUES.us}</strong></div><div class="lose"><span>Colorado Avalanche</span><strong>${BLUES.them}</strong></div><p>Final · ${BLUES.date}</p></div>`;
+      const close=`<p class="prank-small">Rematch: Tue, Dec 29 in Denver. The Commissioner will be watching. 🎺</p><div class="prank-btns"><button data-p="done">Close</button></div>`;
+      run(o,{
+        cleared:()=>o.box(`<div class="prank-title blue">✓ Avalanche cleared</div><p>Sorry about that, ${esc(nm)}. The Blues sent their Zamboni over.</p>${score}<div class="prank-btns"><button data-p="q1">Thanks?</button></div>`),
+        q1:()=>o.box(`<div class="prank-title blue">Quick math check</div><p>Hey ${esc(nm)}.</p><div class="prank-q">Is 5 more than 2?</div><div class="prank-btns"><button data-p="q1no">No</button><button data-p="q2">Yes</button></div>`),
+        q1no:()=>o.box(`<div class="prank-title">⚠ Incorrect</div><p>5 is more than 2. The Blues checked tonight.</p><div class="prank-btns"><button data-p="q1">Try again</button></div>`),
+        q2:()=>o.box(`<div class="prank-title blue">Correct</div><p>Next question.</p><div class="prank-q">The Avalanche had ${BLUES.shots[0]} shots. The Blues had ${BLUES.shots[1]}. Who won?</div><div class="prank-btns"><button data-p="q2no">Avalanche</button><button data-p="streak">Blues</button></div>`),
+        q2no:()=>o.box(`<div class="prank-title">⚠ Incorrect</div><p>Shots don’t count. Goals do.</p>${score}<div class="prank-btns"><button data-p="q2">Try again</button></div>`),
+        streak:()=>o.box(`<div class="prank-title blue">Correct</div><p>Bonus round.</p><div class="prank-q">The Avalanche came in on an ${BLUES.streak}-game winning streak. Which team snapped it?</div><div class="prank-btns" style="flex-wrap:wrap"><button data-p="streakok">St. Louis Blues</button><button data-p="streakok">The Blues</button><button data-p="streakok">Blues</button></div>`),
+        streakok:()=>o.box(`<div class="prank-title blue">✓ Correct</div><p>All three answers were the Blues. Streak over.</p><div class="prank-btns"><button data-p="q3">Next</button></div>`),
+        q3:()=>o.box(`<div class="prank-title blue">Last question</div><div class="prank-q">Did you predict the Blues would win tonight?</div><div class="prank-btns"><button data-p="evyes">Yes</button><button data-p="evno">No</button></div>`),
+        evyes:()=>o.box(`<div class="prank-title">⚠ Records disagree</div><p>Exhibit A:</p><img class="receipt" src="receipts.webp" alt="Your text: Mark your calendars. 7pm Tuesday December 8. St Louis Blues lose to Colorado that night. Let’s hit the channel or something"><div class="prank-q">So did you hit the Channel, or come up with some other bullshit to back out?</div><div class="prank-btns"><button data-p="channel">Hit the Channel</button><button data-p="bs">Some other bullshit</button></div>`),
+        evno:()=>o.box(`<div class="prank-title blue">✓ Honest answer</div><p>You predicted the opposite. Exhibit A:</p><img class="receipt" src="receipts.webp" alt="Your text: Mark your calendars. 7pm Tuesday December 8. St Louis Blues lose to Colorado that night. Let’s hit the channel or something"><div class="prank-q">So did you hit the Channel, or come up with some other bullshit to back out?</div><div class="prank-btns"><button data-p="channel">Hit the Channel</button><button data-p="bs">Some other bullshit</button></div>`),
+        channel:()=>o.box(`<div class="prank-title blue">✓ Answer recorded</div><p>Hope the drinks went down easier than that prediction.</p>${score}${close}`),
+        bs:()=>o.box(`<div class="prank-title blue">✓ Answer recorded</div><p>Classic.</p>${score}${close}`)},'cleared')});return}
+  if(type==='statsroast'){const o=prankOverlay(false);run(o,{
+      ask:()=>o.box(`<div class="prank-title">⚠ Projection check</div><p>The Avalanche took ${BLUES.shots[0]} shots tonight. The Blues’ goalie stopped 42 of them.</p><div class="prank-q">Would you like to see your projection anyway?</div><div class="prank-btns"><button data-p="no">No</button><button data-p="yes">Yes</button></div>`),
+      yes:()=>o.box(`<div class="prank-title blue">Projection</div><p>Running the numbers…</p><div class="prank-score"><div><span>St. Louis Blues</span><strong>${BLUES.us}</strong></div><div class="lose"><span>Colorado Avalanche</span><strong>${BLUES.them}</strong></div><p>It’s the same every time.</p></div><div class="prank-btns"><button data-p="done">Close</button></div>`),
+      no:()=>o.box(`<div class="prank-title blue">Understandable</div><p>We wouldn’t want to look either.</p><div class="prank-btns"><button data-p="done">Close</button></div>`)},'ask');return}
+  if(type==='goals'){let i=0;const nx=()=>{if(i<BLUES.goals.length){goalBanner(i++);setTimeout(nx,1600)}};nx();return}
+  if(['ticker','predict','nickname'].includes(type)){const o=prankOverlay(false),nm=firstName(S.members.find(x=>x.id===opts.target))||'Ronnie';
+    const body=type==='ticker'?`<div style="background:#14110f;padding:8px;border-radius:8px">${tickerHtml.call(null)||`<div class="ticker"><span>🚨 FINAL: BLUES 5 · AVALANCHE 2 🚨 · Avs’ 8-game win streak: snapped · The Avs outshot the Blues 44–16 and still lost · Ask ${esc(nm)} how his prediction went · Rematch Tue, Dec 29</span></div>`}</div>`
+      :type==='predict'?`<div style="background:#14110f;color:var(--cream);padding:8px;border-radius:8px">${predictHtml({target:opts.target})}</div>`:`<p>Their name will show as <strong>${esc(nm)} (Blues ${BLUES.us}, Avs ${BLUES.them})</strong> everywhere on the site.</p>`;
+    run(o,{show:()=>o.box(`<div class="prank-title blue">Preview · everyone sees this</div>${body}<div class="prank-btns"><button data-p="done">Close</button></div>`)},'show');return}
+  if(type==='rematch'){const o=prankOverlay(false);run(o,{show:()=>o.box(`<div class="prank-title blue">Preview: their Games tab</div>${rematchHtml(true)}<div class="prank-btns"><button data-p="done">Close</button></div>`)},'show');return}
   if(type==='blizzard'){runBlizzard(()=>{if(e)prankRecord(e,['shoveled']);opts.onDone&&opts.onDone()});return}
   if(type==='gulls'){const o=prankOverlay(false);
     run(o,{msg:()=>o.box(`<div class="prank-title">⚠ Pint stolen</div><p>Seagulls have made off with your pint. 🐦🍺</p><div class="prank-q">You can try again when Brighton wins again.</div><p class="prank-small">Just kidding. The Commissioner has poured you a fresh one.</p><div class="prank-btns"><button data-p="done">Fine.</button></div>`)},'msg');return}}
@@ -1782,8 +1836,53 @@ function runBlizzard(done){const ov=document.createElement('div');ov.className='
   ov.addEventListener('pointerup',()=>{last=null;if(!cleared&&check()>.72){cleared=true;finish()}});
   const finish=()=>{c.clearRect(0,0,W,H);const d=document.createElement('div');d.className='bz-done';d.innerHTML=`<div><div class="bz-sign"><img src="snowman-sign.png" alt=""><span>Merry Christmas from the Commissioner</span></div><button class="btn bz-close">Thanks…</button></div>`;ov.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
     d.querySelector('.bz-close').addEventListener('click',()=>{ov.remove();document.body.style.overflow='';done&&done()})}}
+// Avalanche: a slab of snow crashes down over the page (with a shake), then the Zamboni clears it in three passes.
+let AVY_ZAM=null;const avyZam=()=>{if(!AVY_ZAM){AVY_ZAM=new Image();AVY_ZAM.src='zamboni.webp'}return AVY_ZAM};
+function runAvalanche(done){const zam=avyZam(),ov=document.createElement('div');ov.className='avy';ov.innerHTML='<canvas></canvas>';document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const cv=ov.querySelector('canvas'),dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const lumps=Array.from({length:Math.ceil(W/40)+2},()=>Math.random());const t0=performance.now();document.body.classList.add('avy-shake');try{navigator.vibrate?.([200,80,300])}catch(_){}
+  const slab=y=>{c.globalCompositeOperation='source-over';c.fillStyle='#f6f9fd';c.beginPath();c.moveTo(0,0);c.lineTo(W,0);for(let i=lumps.length-1;i>=0;i--){const x=i*40-20;c.lineTo(x,y+lumps[i]*38)}c.closePath();c.fill();
+    c.fillStyle='rgba(205,218,234,.55)';for(let i=0;i<lumps.length;i++){c.beginPath();c.arc(i*40-20,y+lumps[i]*38-14,18+lumps[i]*16,0,7);c.fill()}};
+  const texture=()=>{for(let i=0;i<420;i++){c.fillStyle=`rgba(215,226,240,${Math.random()*.55})`;c.beginPath();c.arc(Math.random()*W,Math.random()*H,2+Math.random()*12,0,7);c.fill()}};
+  (function fall(t){const u=Math.min(1,(t-t0)/1100),e=u*u;c.clearRect(0,0,W,H);slab(-60+(H+80)*e);
+    for(let i=0;i<20;i++){c.fillStyle='#fff';c.beginPath();c.arc(Math.random()*W,(H+80)*e+Math.random()*60,2+Math.random()*5,0,7);c.fill()}
+    if(u<1)return requestAnimationFrame(fall);c.fillStyle='#f6f9fd';c.fillRect(0,0,W,H);texture();setTimeout(()=>{document.body.classList.remove('avy-shake');sweep()},700)})(t0);
+  const end=()=>{document.body.classList.remove('avy-shake');ov.style.transition='opacity .35s';ov.style.opacity=0;setTimeout(()=>{ov.remove();document.body.style.overflow='';done&&done()},350)};
+  // Three passes, alternating direction, each clearing a band behind the Zamboni
+  function sweep(){if(!(zam.complete&&zam.naturalWidth)){c.globalCompositeOperation='destination-out';const t1=performance.now();(function melt(t){const u=Math.min(1,(t-t1)/900);c.fillRect(0,0,W,H*u);if(u<1)requestAnimationFrame(melt);else end()})(t1);return}
+    const img=document.createElement('img');img.className='avy-zam';img.src=zam.src;ov.appendChild(img);
+    const bands=3,bh=H/bands,zh=Math.min(bh*1.25,W*.42),zw=zh*zam.naturalWidth/zam.naturalHeight;img.style.width=zw+'px';img.style.height=zh+'px';
+    let k=0;const pass=()=>{if(k>=bands){img.remove();return end()}const dir=k%2?-1:1,y0=k*bh,t1=performance.now(),dur=1250;
+      (function drive(t){const u=Math.min(1,(t-t1)/dur),x=dir>0?-zw+(W+zw)*u:W-(W+zw)*u;
+        c.globalCompositeOperation='destination-out';c.fillStyle='#000';if(dir>0)c.fillRect(0,y0-2,Math.max(0,x+zw*.35),bh+4);else c.fillRect(Math.min(W,x+zw*.65),y0-2,W,bh+4);
+        img.style.transform=`translate(${x}px,${y0+bh/2-zh/2}px) scaleX(${dir})`;
+        if(u<1)requestAnimationFrame(drive);else{k++;pass()}})(t1)};pass()}}
+// Rematch countdown: shown only to the target, on the Games tab, until the Dec 29 puck drop.
+function rematchHtml(preview){const now=Date.now();if(!preview&&now>=BLUES.rematchAt)return '';
+  const [y,mo,d]=BLUES.rematchDay.split('-').map(Number),[ty,tm,td]=dayKey().split('-').map(Number),n=Math.round((Date.UTC(y,mo-1,d)-Date.UTC(ty,tm-1,td))/864e5);
+  return `<div class="notice rematch">🎺 ${n<=0?'<strong>Tonight</strong> the Avalanche lose to the Blues again. 8 PM.':`<strong>${n}</strong> day${n===1?'':'s'} until the Avalanche lose to the Blues again. <span class="small muted">Tue, Dec 29 · 8 PM</span>`}</div>`}
+function rematchBanner(){const m=myMember();if(!m)return '';const e=Object.values(prankList()).find(e=>e.type==='rematch'&&e.armed&&e.target===m.id);if(!e)return '';
+  const h=rematchHtml(false);if(h&&!prankSeen(m,e)&&!prankShown[e.at]){prankShown[e.at]=1;setTimeout(()=>prankRecord(e,['saw countdown']),0)}return h}
+// Armed Blues pranks that are on for a while rather than once.
+const bluesEntry=(type,days)=>Object.values(prankList()).find(e=>e.type===type&&e.armed&&(days==null||Date.now()<Date.parse(e.at)+days*864e5))||null;
+const bluesFor=(type,days)=>{const m=myMember(),e=bluesEntry(type,days);return m&&e&&e.target===m.id?e:null};
+const markSeen=(e,a)=>{const m=myMember();if(e&&m&&!prankSeen(m,e)&&!prankShown[e.at]){prankShown[e.at]=1;setTimeout(()=>prankRecord(e,a),0)}};
+const nickname=m=>{const e=m&&bluesEntry('nickname',7);return e&&e.target===m.id?`${m.name} (Blues ${BLUES.us}, Avs ${BLUES.them})`:m?.name};
+function tickerHtml(){const e=bluesEntry('ticker');if(!e||Date.now()>=BLUES.rematchAt)return '';const nm=firstName(S.members.find(x=>x.id===e.target));
+  const t=`🚨 FINAL: BLUES ${BLUES.us} · AVALANCHE ${BLUES.them} 🚨 · Avs’ ${BLUES.streak}-game win streak: snapped · The Avs outshot the Blues ${BLUES.shots[0]}–${BLUES.shots[1]} and still lost · Ask ${esc(nm)} how his prediction went · Rematch Tue, Dec 29 · `;
+  return `<div class="ticker" aria-label="Blues 5, Avalanche 2"><span>${t}${t}</span></div>`}
+function predictHtml(force){const e=force||bluesEntry('predict');if(!e||(!force&&Date.now()>=BLUES.rematchAt))return '';const m=S.members.find(x=>x.id===e.target),nm=m?firstName(m):'Ronnie';
+  return `<section class="panel predict"><h3>${esc(nm)}’s Predictions</h3><div class="row"><span><span class="small muted">Dec 8</span> “St Louis Blues lose to Colorado that night.”</span><span class="x">❌ Wrong</span></div><p class="small muted">Final: Blues ${BLUES.us}, Avalanche ${BLUES.them}. Record: 0–1.</p></section>`}
+// Goal replay: a flashing banner on the target's next taps, one per Blues goal.
+let goalBusy=0;
+function goalBanner(i){const g=BLUES.goals[i],d=document.createElement('div');d.className='goalflash';d.innerHTML=`<b>🚨 BLUES GOAL 🚨</b>${esc(g[0])} · ${esc(g[1])}<br><strong>Blues ${g[2].split('–')[0]}, Avalanche ${g[2].split('–')[1]}</strong>`;document.body.appendChild(d);try{navigator.vibrate?.([120,60,120])}catch(_){}
+  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),450)},3400)}
+document.addEventListener('pointerdown',()=>{const e=bluesFor('goals',2);if(!e||Date.now()<goalBusy||document.querySelector('.prank,.avy,.blizzard')||SG.hold||PP.hold)return;
+  const m=myMember(),rec=m.pranks?.[e.at],n=rec?.n||0;if(n>=BLUES.goals.length)return;goalBusy=Date.now()+6000;goalBanner(n);
+  m.pranks={...(m.pranks||{}),[e.at]:{type:'goals',seenAt:rec?.seenAt||new Date().toISOString(),answers:BLUES.goals.slice(0,n+1).map(g=>g[0]),n:n+1}};const {id,...r}=m;db?.doc('members/'+id).set(r).catch(()=>{})},true);
+const takeoverOn=()=>{const e=bluesFor('takeover',1);if(e)markSeen(e,['saw 5–2']);return !!e||!!SG.forceTakeover};
 // Pranks that go off when the player opens the site.
-function prankOnOpen(){for(const t of ['bama','cannon','blizzard']){const e=prankDue(t);if(e){prankShown[e.at]=1;setTimeout(()=>runPrank(t,{entry:e}),900);return}}}
+function prankOnOpen(){for(const t of ['blues','bama','cannon','blizzard']){const e=prankDue(t);if(e){prankShown[e.at]=1;setTimeout(()=>runPrank(t,{entry:e}),900);return}}}
 function prankPanel(){if(!isCommish)return '';const list=Object.entries(prankList()).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at)));
   const rows=list.map(([k,e])=>{const m=S.members.find(x=>x.id===e.target),seen=prankSeen(m,e),res=m&&(m.pranks?.[e.at]||m.prank);
     return `<div><span><strong>${esc(PRANK_TYPES[e.type]?.name||e.type)}</strong> → ${esc(m?.name||'?')} <span class="muted small">${seen?`✓ saw it ${new Date(res.seenAt).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})} ${(res.answers||[]).filter(a=>a!=='scan').length?` · clicked ${esc(res.answers.filter(a=>a!=='scan').join(' → '))}`:''}`:e.armed?'armed, waiting':'off'}</span></span>${e.armed&&!seen?`<button class="btn ghost small" data-prankoff="${esc(k)}">Disarm</button>`:''}</div>`}).join('');
